@@ -1,0 +1,17 @@
+weapon_category,weapon_context,n_cases,percent
+Blunt Object,Implicit/Unspecified,61,88.4
+Blunt Object,Present,2,2.9
+Blunt Object,Threatened,2,2.9
+Blunt Object,Used,4,5.8
+Firearm,Implicit/Unspecified,239,63.4
+Firearm,Present,97,25.7
+Firearm,Threatened,37,9.8
+Firearm,Used,4,1.1
+Knife/Sharp,Implicit/Unspecified,258,77.2
+Knife/Sharp,Present,60,18
+Knife/Sharp,Threatened,10,3
+Knife/Sharp,Used,6,1.8
+Other/Personal Force,Implicit/Unspecified,94,84.7
+Other/Personal Force,Present,12,10.8
+Other/Personal Force,Threatened,2,1.8
+Other/Personal Force,Used,3,2.7

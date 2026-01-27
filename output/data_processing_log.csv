@@ -1,0 +1,9 @@
+parameter,value
+source_file,weapon description.xlsx
+processing_date,2026-01-26
+header_rows_skipped,3
+metadata_rows_excluded,1
+unique_descriptions,759
+total_cases,1571
+frequency_missing,10592
+completeness_rate,12.9%

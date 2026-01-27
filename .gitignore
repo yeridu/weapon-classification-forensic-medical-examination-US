@@ -1,0 +1,63 @@
+# =============================================================================
+# SENSITIVE DATA - DO NOT COMMIT
+# =============================================================================
+
+# Raw and processed data files (contain PHI)
+data/raw/
+data/processed/
+data/**/*.xlsx
+data/**/*.csv
+data/**/*.sas7bdat
+data/**/*.dta
+data/**/*.sav
+
+# Keep only documentation
+!data/README_data.md
+
+# Output files containing individual records (may have sensitive excerpts)
+# Exclude all output CSVs by default
+output/*.csv
+
+# Keep only aggregate summary files (no individual records)
+!output/weapon_prevalence.csv
+!output/weapon_prevalence_expanded.csv
+!output/weapon_prevalence_nibrs.csv
+!output/weapon_prevalence_revised.csv
+!output/prevalence_comparison.csv
+!output/unknown_decomposition.csv
+!output/weapon_context_distribution.csv
+!output/data_processing_log.csv
+
+# =============================================================================
+# R ARTIFACTS
+# =============================================================================
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+*.Rproj
+
+# Environment
+.Renviron
+renv/library/
+renv/staging/
+
+# =============================================================================
+# CLAUDE CODE CONFIGURATION
+# =============================================================================
+.claude/
+
+# =============================================================================
+# OS FILES
+# =============================================================================
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# =============================================================================
+# TEMPORARY FILES
+# =============================================================================
+*.tmp
+*.log
+~$*
+*.bak

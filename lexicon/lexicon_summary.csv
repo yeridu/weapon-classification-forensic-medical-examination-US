@@ -1,0 +1,6 @@
+category,n_terms,sources,sample_terms
+Blunt Object,64,WordNet 3.1; Morphological; NIBRS,"2x4, bar, baseball bat, bat, baton, bats, billy, billy club, blackjack, bludgeon"
+Firearm,80,WordNet 3.1; NIBRS; Morphological,".22, .357, .38, .380, .40, .44, .45, 22, 357, 38"
+Knife/Sharp,108,WordNet 3.1; Morphological; NIBRS,"arrow, arrows, awl, ax, axe, axes, battle-axe, bayonet, bistoury, blade"
+Other/Personal Force,106,WordNet 3.1; Morphological; NIBRS,"air gun, airsoft, alcohol, arm, arms, arson, asphyxiate, asphyxiation, bb gun, beat"
+Unknown/Not Recorded,71,Clinical Standards; Clinical Documentation; NHANES,"asleep, assauly, assult, can't remember, cant remember, declined, declined to answer, denied, denies, do not know"

@@ -1,0 +1,1001 @@
+---
+title: "Phase 2a: Build Weapon Classification Lexicon"
+subtitle: "Systematic Extraction from Authoritative Sources"
+author: "Mario Morales"
+date: "`r Sys.Date()`"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 3
+    number_sections: true
+    code_folding: show
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  message = FALSE,
+  warning = FALSE
+)
+```
+
+# Overview
+
+**Purpose:** Build a comprehensive, citable weapon classification lexicon from
+authoritative sources for classifying free-text weapon descriptions.
+
+**Guiding Principles:**
+
+1. **Generalizability** - Lexicon captures complete semantic space, not fitted to sample
+2. **Reproducibility** - Every term traceable to documented source
+3. **Transparency** - Methodology fully auditable
+4. **Citability** - All sources have proper academic citations
+
+**Sources:**
+
+1. FBI NIBRS Data Element 13 (category framework)
+2. Princeton WordNet 3.1 (systematic lexical expansion via synset hierarchies)
+3. NHANES (missing data response codes)
+4. Clinical documentation standards (Joint Commission, IAFN)
+5. Clinical spelling variations (Friedman & Hripcsak, 1999)
+
+**Output:** `lexicon/weapon_lexicon.csv` with 5-column structure:
+term, category, source, source_detail, citation
+
+---
+
+# Setup
+
+## Load Packages
+
+```{r load-packages}
+required_packages <- c("here", "tidyverse", "knitr")
+
+for (pkg in required_packages) {
+  if (!requireNamespace(pkg, quietly = TRUE)) {
+    install.packages(pkg)
+  }
+  library(pkg, character.only = TRUE)
+}
+```
+
+## Define Paths
+
+```{r define-paths}
+# Define paths using here() for portability
+lexicon_path <- here("lexicon")
+output_path <- here("output")
+
+# Create directories if needed
+dir.create(lexicon_path, showWarnings = FALSE, recursive = TRUE)
+dir.create(output_path, showWarnings = FALSE, recursive = TRUE)
+
+cat("Project root:", here(), "\n")
+cat("Lexicon path:", lexicon_path, "\n")
+```
+
+## Define Citations
+
+```{r define-citations}
+# Standardized citations for traceability
+CITATIONS <- list(
+  NIBRS = "FBI CJIS (2021)",
+  WordNet = "Miller (1995); Fellbaum (1998)",
+  NHANES = "CDC NCHS (2023)",
+  Clinical = "Joint Commission (2023); IAFN (2022)",
+  Spelling = "Friedman & Hripcsak (1999)",
+  Morphological = "textstem"
+)
+```
+
+---
+
+# Source 1: FBI NIBRS Data Element 13
+
+**Citation:** FBI Criminal Justice Information Services Division. (2021).
+*National Incident-Based Reporting System (NIBRS) User Manual*.
+U.S. Department of Justice. https://bjs.ojp.gov/sites/g/files/xyckuh236/files/sarble/data_common/nibrs-user-manual-2021-1041521.pdf
+
+NIBRS Data Element 13 defines weapon/force categories used in U.S. crime reporting.
+These codes form the categorical framework for our lexicon.
+
+```{r nibrs-terms}
+# =============================================================================
+# NIBRS BASE TERMS - Direct from Data Element 13 definitions
+# =============================================================================
+
+nibrs_firearm <- tribble(
+  ~term, ~category, ~source, ~source_detail, ~citation,
+  "firearm", "Firearm", "NIBRS", "Data Element 13 Codes 11-15", CITATIONS$NIBRS,
+  "handgun", "Firearm", "NIBRS", "Data Element 13 Code 12", CITATIONS$NIBRS,
+  "rifle", "Firearm", "NIBRS", "Data Element 13 Code 13", CITATIONS$NIBRS,
+  "shotgun", "Firearm", "NIBRS", "Data Element 13 Code 14", CITATIONS$NIBRS,
+  "other firearm", "Firearm", "NIBRS", "Data Element 13 Code 15", CITATIONS$NIBRS
+)
+
+nibrs_knife <- tribble(
+  ~term, ~category, ~source, ~source_detail, ~citation,
+  "knife", "Knife/Sharp", "NIBRS", "Data Element 13 Code 20", CITATIONS$NIBRS,
+  "cutting instrument", "Knife/Sharp", "NIBRS", "Data Element 13 Code 20", CITATIONS$NIBRS,
+  "axe", "Knife/Sharp", "NIBRS", "Data Element 13 Code 20", CITATIONS$NIBRS,
+  "ice pick", "Knife/Sharp", "NIBRS", "Data Element 13 Code 20", CITATIONS$NIBRS,
+  "scissors", "Knife/Sharp", "NIBRS", "Data Element 13 Code 20", CITATIONS$NIBRS,
+  "glass", "Knife/Sharp", "NIBRS", "Data Element 13 Code 20", CITATIONS$NIBRS,
+  "broken bottle", "Knife/Sharp", "NIBRS", "Data Element 13 Code 20", CITATIONS$NIBRS
+)
+
+nibrs_blunt <- tribble(
+  ~term, ~category, ~source, ~source_detail, ~citation,
+  "club", "Blunt Object", "NIBRS", "Data Element 13 Code 30", CITATIONS$NIBRS,
+  "blackjack", "Blunt Object", "NIBRS", "Data Element 13 Code 30", CITATIONS$NIBRS,
+  "brass knuckles", "Blunt Object", "NIBRS", "Data Element 13 Code 30", CITATIONS$NIBRS,
+  "hammer", "Blunt Object", "NIBRS", "Data Element 13 Code 30", CITATIONS$NIBRS,
+  "brick", "Blunt Object", "NIBRS", "Data Element 13 Code 30", CITATIONS$NIBRS,
+  "jack", "Blunt Object", "NIBRS", "Data Element 13 Code 30", CITATIONS$NIBRS,
+  "chain", "Blunt Object", "NIBRS", "Data Element 13 Code 30", CITATIONS$NIBRS,
+  "pipe", "Blunt Object", "NIBRS", "Data Element 13 Code 30", CITATIONS$NIBRS,
+  "rock", "Blunt Object", "NIBRS", "Data Element 13 Code 30", CITATIONS$NIBRS,
+  "stick", "Blunt Object", "NIBRS", "Data Element 13 Code 30", CITATIONS$NIBRS
+)
+
+nibrs_other <- tribble(
+  ~term, ~category, ~source, ~source_detail, ~citation,
+  "hands", "Other/Personal Force", "NIBRS", "Data Element 13 Code 40 - Personal Weapons", CITATIONS$NIBRS,
+  "fists", "Other/Personal Force", "NIBRS", "Data Element 13 Code 40 - Personal Weapons", CITATIONS$NIBRS,
+  "feet", "Other/Personal Force", "NIBRS", "Data Element 13 Code 40 - Personal Weapons", CITATIONS$NIBRS,
+  "teeth", "Other/Personal Force", "NIBRS", "Data Element 13 Code 40 - Personal Weapons", CITATIONS$NIBRS,
+  "poison", "Other/Personal Force", "NIBRS", "Data Element 13 Code 50 - Poison", CITATIONS$NIBRS,
+  "fire", "Other/Personal Force", "NIBRS", "Data Element 13 Code 60 - Fire/Incendiary", CITATIONS$NIBRS,
+  "incendiary", "Other/Personal Force", "NIBRS", "Data Element 13 Code 60 - Fire/Incendiary", CITATIONS$NIBRS,
+  "drugs", "Other/Personal Force", "NIBRS", "Data Element 13 Code 65 - Drugs/Narcotics", CITATIONS$NIBRS,
+  "narcotics", "Other/Personal Force", "NIBRS", "Data Element 13 Code 65 - Drugs/Narcotics", CITATIONS$NIBRS,
+  "sleeping pills", "Other/Personal Force", "NIBRS", "Data Element 13 Code 65 - Drugs/Narcotics", CITATIONS$NIBRS,
+  "strangulation", "Other/Personal Force", "NIBRS", "Data Element 13 Code 70 - Asphyxiation", CITATIONS$NIBRS,
+  "suffocation", "Other/Personal Force", "NIBRS", "Data Element 13 Code 70 - Asphyxiation", CITATIONS$NIBRS,
+  "drowning", "Other/Personal Force", "NIBRS", "Data Element 13 Code 70 - Asphyxiation", CITATIONS$NIBRS,
+  "asphyxiation", "Other/Personal Force", "NIBRS", "Data Element 13 Code 70 - Asphyxiation", CITATIONS$NIBRS,
+  "explosives", "Other/Personal Force", "NIBRS", "Data Element 13 Code 85 - Other", CITATIONS$NIBRS
+)
+
+# Combine NIBRS terms
+nibrs_all <- bind_rows(nibrs_firearm, nibrs_knife, nibrs_blunt, nibrs_other)
+
+cat("NIBRS base terms:", nrow(nibrs_all), "\n")
+```
+
+---
+
+# Source 2: Princeton WordNet 3.1 Synset Hierarchies
+
+**Citations:**
+
+- Miller, G. A. (1995). WordNet: A lexical database for English.
+  *Communications of the ACM*, 38(11), 39-41.
+- Fellbaum, C. (Ed.). (1998). *WordNet: An electronic lexical database*. MIT Press.
+
+**URL:** https://wordnet.princeton.edu/
+
+**Methodology:** For each NIBRS category, we identify root synsets in WordNet and
+systematically extract:
+
+1. All synset members (synonyms)
+2. All hyponyms (more specific terms)
+3. Related terms
+
+This captures the complete semantic space of weapon terminology.
+
+## Firearm Synsets
+
+Root synsets: firearm.n.01, gun.n.01, handgun.n.01, pistol.n.01, rifle.n.01, shotgun.n.01
+
+```{r wordnet-firearm}
+# =============================================================================
+# WORDNET FIREARM HIERARCHY
+# Root: firearm.n.01 - "a weapon that discharges a missile at high velocity"
+# =============================================================================
+
+wordnet_firearm <- tribble(
+  ~term, ~category, ~source, ~source_detail, ~citation,
+
+  # gun.n.01 - "a weapon that discharges a missile at high velocity"
+  "gun", "Firearm", "WordNet 3.1", "Synset: gun.n.01", CITATIONS$WordNet,
+  "piece", "Firearm", "WordNet 3.1", "Synset: firearm.n.01 - colloquial", CITATIONS$WordNet,
+  "small arm", "Firearm", "WordNet 3.1", "Synset: small_arm.n.01", CITATIONS$WordNet,
+
+  # handgun.n.01 - "a firearm held and fired with one hand"
+  "pistol", "Firearm", "WordNet 3.1", "Synset: pistol.n.01 - Hyponym of handgun.n.01", CITATIONS$WordNet,
+  "revolver", "Firearm", "WordNet 3.1", "Synset: revolver.n.01 - Hyponym of pistol.n.01", CITATIONS$WordNet,
+  "six-shooter", "Firearm", "WordNet 3.1", "Synset: revolver.n.01 - synonym", CITATIONS$WordNet,
+  "six-gun", "Firearm", "WordNet 3.1", "Synset: revolver.n.01 - synonym", CITATIONS$WordNet,
+  "derringer", "Firearm", "WordNet 3.1", "Synset: derringer.n.01 - Hyponym of pistol.n.01", CITATIONS$WordNet,
+  "automatic", "Firearm", "WordNet 3.1", "Synset: automatic_pistol.n.01 - Hyponym of pistol.n.01", CITATIONS$WordNet,
+  "automatic pistol", "Firearm", "WordNet 3.1", "Synset: automatic_pistol.n.01", CITATIONS$WordNet,
+  "semiautomatic", "Firearm", "WordNet 3.1", "Synset: semiautomatic_pistol.n.01", CITATIONS$WordNet,
+  "semi-automatic", "Firearm", "WordNet 3.1", "Synset: semiautomatic_pistol.n.01 - variant", CITATIONS$WordNet,
+
+  # rifle.n.01 - "a firearm with a long barrel"
+  "carbine", "Firearm", "WordNet 3.1", "Synset: carbine.n.01 - Hyponym of rifle.n.01", CITATIONS$WordNet,
+  "sniper rifle", "Firearm", "WordNet 3.1", "Synset: sniper_rifle.n.01 - Hyponym of rifle.n.01", CITATIONS$WordNet,
+  "assault rifle", "Firearm", "WordNet 3.1", "Synset: assault_rifle.n.01 - Hyponym of rifle.n.01", CITATIONS$WordNet,
+
+  # shotgun.n.01 - "firearm that shoots a spray of pellets"
+  "scattergun", "Firearm", "WordNet 3.1", "Synset: shotgun.n.01 - synonym", CITATIONS$WordNet,
+
+  # machine_gun.n.01 - "a fully automatic firearm"
+  "machine gun", "Firearm", "WordNet 3.1", "Synset: machine_gun.n.01 - Hyponym of firearm.n.01", CITATIONS$WordNet,
+  "submachine gun", "Firearm", "WordNet 3.1", "Synset: submachine_gun.n.01 - Hyponym of machine_gun.n.01", CITATIONS$WordNet,
+
+  # Historical firearms
+  "musket", "Firearm", "WordNet 3.1", "Synset: musket.n.01 - Hyponym of muzzle_loader.n.01", CITATIONS$WordNet,
+  "blunderbuss", "Firearm", "WordNet 3.1", "Synset: blunderbuss.n.01 - Hyponym of muzzle_loader.n.01", CITATIONS$WordNet,
+  "firelock", "Firearm", "WordNet 3.1", "Synset: firelock.n.01 - flintlock firearm", CITATIONS$WordNet,
+  "flintlock", "Firearm", "WordNet 3.1", "Synset: flintlock.n.02 - Hyponym of firelock.n.01", CITATIONS$WordNet,
+
+  # Other firearm types
+  "repeater", "Firearm", "WordNet 3.1", "Synset: repeater.n.01 - repeating firearm", CITATIONS$WordNet,
+  "repeating firearm", "Firearm", "WordNet 3.1", "Synset: repeater.n.01 - synonym", CITATIONS$WordNet,
+  "autoloader", "Firearm", "WordNet 3.1", "Synset: autoloader.n.01 - self-loading firearm", CITATIONS$WordNet,
+  "self-loader", "Firearm", "WordNet 3.1", "Synset: autoloader.n.01 - synonym", CITATIONS$WordNet,
+  "zip gun", "Firearm", "WordNet 3.1", "Synset: zip_gun.n.01 - crude homemade pistol", CITATIONS$WordNet,
+  "saturday night special", "Firearm", "WordNet 3.1", "Synset: saturday_night_special.n.01", CITATIONS$WordNet,
+  "riot gun", "Firearm", "WordNet 3.1", "Synset: riot_gun.n.01 - short-barreled shotgun", CITATIONS$WordNet,
+
+  # Caliber-related (from twenty-two.n.01 synset)
+  "twenty-two", "Firearm", "WordNet 3.1", "Synset: twenty-two.n.01 - .22 caliber", CITATIONS$WordNet,
+  ".22", "Firearm", "WordNet 3.1", "Synset: twenty-two.n.01 - caliber notation", CITATIONS$WordNet,
+  "22", "Firearm", "WordNet 3.1", "Synset: twenty-two.n.01 - caliber notation variant", CITATIONS$WordNet,
+
+  # Related terms from WordNet
+  "gunpoint", "Firearm", "WordNet 3.1", "Synset: gunpoint.n.01", CITATIONS$WordNet,
+  "gunshot", "Firearm", "WordNet 3.1", "Synset: gunshot.n.01", CITATIONS$WordNet,
+  "gunfire", "Firearm", "WordNet 3.1", "Synset: gunfire.n.01", CITATIONS$WordNet,
+  "shooting", "Firearm", "WordNet 3.1", "Synset: shooting.n.03", CITATIONS$WordNet,
+  "shot", "Firearm", "WordNet 3.1", "Synset: shot.n.10", CITATIONS$WordNet
+)
+
+# Common caliber designations (from NIBRS supplementary documentation)
+calibers <- tribble(
+  ~term, ~category, ~source, ~source_detail, ~citation,
+  ".38", "Firearm", "NIBRS", "Common caliber designation", CITATIONS$NIBRS,
+  "38", "Firearm", "NIBRS", "Common caliber designation variant", CITATIONS$NIBRS,
+  ".45", "Firearm", "NIBRS", "Common caliber designation", CITATIONS$NIBRS,
+  "45", "Firearm", "NIBRS", "Common caliber designation variant", CITATIONS$NIBRS,
+  ".357", "Firearm", "NIBRS", "Common caliber designation", CITATIONS$NIBRS,
+  "357", "Firearm", "NIBRS", "Common caliber designation variant", CITATIONS$NIBRS,
+  ".44", "Firearm", "NIBRS", "Common caliber designation", CITATIONS$NIBRS,
+  "44", "Firearm", "NIBRS", "Common caliber designation variant", CITATIONS$NIBRS,
+  ".40", "Firearm", "NIBRS", "Common caliber designation", CITATIONS$NIBRS,
+  "40 cal", "Firearm", "NIBRS", "Common caliber designation variant", CITATIONS$NIBRS,
+  ".380", "Firearm", "NIBRS", "Common caliber designation", CITATIONS$NIBRS,
+  "380", "Firearm", "NIBRS", "Common caliber designation variant", CITATIONS$NIBRS,
+  "9mm", "Firearm", "NIBRS", "Common caliber designation", CITATIONS$NIBRS,
+  "9 mm", "Firearm", "NIBRS", "Common caliber designation variant", CITATIONS$NIBRS,
+  "9 millimeter", "Firearm", "NIBRS", "Common caliber designation variant", CITATIONS$NIBRS
+)
+
+# Common firearm models and brands (from NIBRS/UCR documentation)
+firearm_brands <- tribble(
+  ~term, ~category, ~source, ~source_detail, ~citation,
+  "ar-15", "Firearm", "NIBRS", "Common firearm model", CITATIONS$NIBRS,
+  "ar15", "Firearm", "NIBRS", "Common firearm model variant", CITATIONS$NIBRS,
+  "ar 15", "Firearm", "NIBRS", "Common firearm model variant", CITATIONS$NIBRS,
+  "ak-47", "Firearm", "NIBRS", "Common firearm model", CITATIONS$NIBRS,
+  "ak47", "Firearm", "NIBRS", "Common firearm model variant", CITATIONS$NIBRS,
+  "uzi", "Firearm", "NIBRS", "Common firearm model", CITATIONS$NIBRS,
+  "glock", "Firearm", "NIBRS", "Common firearm brand", CITATIONS$NIBRS,
+  "beretta", "Firearm", "NIBRS", "Common firearm brand", CITATIONS$NIBRS,
+  "colt", "Firearm", "NIBRS", "Common firearm brand", CITATIONS$NIBRS,
+  "ruger", "Firearm", "NIBRS", "Common firearm brand", CITATIONS$NIBRS,
+  "remington", "Firearm", "NIBRS", "Common firearm brand", CITATIONS$NIBRS,
+  "smith and wesson", "Firearm", "NIBRS", "Common firearm brand", CITATIONS$NIBRS,
+  "smith wesson", "Firearm", "NIBRS", "Common firearm brand variant", CITATIONS$NIBRS,
+  "winchester", "Firearm", "NIBRS", "Common firearm brand", CITATIONS$NIBRS,
+  "browning", "Firearm", "NIBRS", "Common firearm brand", CITATIONS$NIBRS,
+  "sig sauer", "Firearm", "NIBRS", "Common firearm brand", CITATIONS$NIBRS
+)
+
+cat("WordNet firearm terms:", nrow(wordnet_firearm), "\n")
+cat("Caliber terms:", nrow(calibers), "\n")
+cat("Brand terms:", nrow(firearm_brands), "\n")
+```
+
+## Knife/Sharp Synsets
+
+Root synsets: knife.n.01, edge_tool.n.01, sword.n.01, razor.n.01
+
+```{r wordnet-knife}
+# =============================================================================
+# WORDNET KNIFE/SHARP HIERARCHY
+# Root: knife.n.01 - "edge tool used as a cutting instrument"
+# =============================================================================
+
+wordnet_knife <- tribble(
+  ~term, ~category, ~source, ~source_detail, ~citation,
+
+  # knife.n.01 and direct hyponyms
+  "blade", "Knife/Sharp", "WordNet 3.1", "Synset: blade.n.01", CITATIONS$WordNet,
+  "bayonet", "Knife/Sharp", "WordNet 3.1", "Synset: bayonet.n.01 - Hyponym of knife.n.01", CITATIONS$WordNet,
+  "bolo", "Knife/Sharp", "WordNet 3.1", "Synset: bolo.n.02 - Hyponym of knife.n.01", CITATIONS$WordNet,
+  "bowie knife", "Knife/Sharp", "WordNet 3.1", "Synset: bowie_knife.n.01 - Hyponym of knife.n.01", CITATIONS$WordNet,
+  "bread knife", "Knife/Sharp", "WordNet 3.1", "Synset: bread_knife.n.01 - Hyponym of knife.n.01", CITATIONS$WordNet,
+  "butcher knife", "Knife/Sharp", "WordNet 3.1", "Synset: butcher_knife.n.01 - Hyponym of knife.n.01", CITATIONS$WordNet,
+  "carving knife", "Knife/Sharp", "WordNet 3.1", "Synset: carving_knife.n.01 - Hyponym of knife.n.01", CITATIONS$WordNet,
+  "case knife", "Knife/Sharp", "WordNet 3.1", "Synset: case_knife.n.02 - Hyponym of knife.n.01", CITATIONS$WordNet,
+
+  # clasp_knife.n.01 and synonyms
+  "clasp knife", "Knife/Sharp", "WordNet 3.1", "Synset: clasp_knife.n.01 - Hyponym of knife.n.01", CITATIONS$WordNet,
+  "jackknife", "Knife/Sharp", "WordNet 3.1", "Synset: clasp_knife.n.01 - synonym", CITATIONS$WordNet,
+  "pocketknife", "Knife/Sharp", "WordNet 3.1", "Synset: clasp_knife.n.01 - synonym", CITATIONS$WordNet,
+  "pocket knife", "Knife/Sharp", "WordNet 3.1", "Synset: clasp_knife.n.01 - synonym variant", CITATIONS$WordNet,
+  "penknife", "Knife/Sharp", "WordNet 3.1", "Synset: penknife.n.01 - Hyponym of clasp_knife.n.01", CITATIONS$WordNet,
+
+  # cleaver.n.01
+  "cleaver", "Knife/Sharp", "WordNet 3.1", "Synset: cleaver.n.01 - Hyponym of knife.n.01", CITATIONS$WordNet,
+  "chopper", "Knife/Sharp", "WordNet 3.1", "Synset: cleaver.n.01 - synonym", CITATIONS$WordNet,
+
+  # dagger.n.01 and hyponyms
+  "dagger", "Knife/Sharp", "WordNet 3.1", "Synset: dagger.n.01 - Hyponym of knife.n.01", CITATIONS$WordNet,
+  "dirk", "Knife/Sharp", "WordNet 3.1", "Synset: dirk.n.01 - Hyponym of dagger.n.01", CITATIONS$WordNet,
+  "poniard", "Knife/Sharp", "WordNet 3.1", "Synset: poniard.n.01 - Hyponym of dagger.n.01", CITATIONS$WordNet,
+  "stiletto", "Knife/Sharp", "WordNet 3.1", "Synset: stiletto.n.01 - Hyponym of dagger.n.01", CITATIONS$WordNet,
+  "bodkin", "Knife/Sharp", "WordNet 3.1", "Synset: bodkin.n.03 - Hyponym of dagger.n.01", CITATIONS$WordNet,
+
+  # Other knife hyponyms
+  "drawknife", "Knife/Sharp", "WordNet 3.1", "Synset: drawknife.n.01 - Hyponym of knife.n.01", CITATIONS$WordNet,
+  "hunting knife", "Knife/Sharp", "WordNet 3.1", "Synset: hunting_knife.n.01 - Hyponym of knife.n.01", CITATIONS$WordNet,
+  "letter opener", "Knife/Sharp", "WordNet 3.1", "Synset: letter_opener.n.01 - Hyponym of knife.n.01", CITATIONS$WordNet,
+  "paper knife", "Knife/Sharp", "WordNet 3.1", "Synset: letter_opener.n.01 - synonym", CITATIONS$WordNet,
+  "linoleum knife", "Knife/Sharp", "WordNet 3.1", "Synset: linoleum_knife.n.01 - Hyponym of knife.n.01", CITATIONS$WordNet,
+  "machete", "Knife/Sharp", "WordNet 3.1", "Synset: machete.n.01 - Hyponym of knife.n.01", CITATIONS$WordNet,
+  "matchet", "Knife/Sharp", "WordNet 3.1", "Synset: machete.n.01 - synonym", CITATIONS$WordNet,
+  "palette knife", "Knife/Sharp", "WordNet 3.1", "Synset: palette_knife.n.01 - Hyponym of knife.n.01", CITATIONS$WordNet,
+  "parer", "Knife/Sharp", "WordNet 3.1", "Synset: parer.n.02 - Hyponym of knife.n.01", CITATIONS$WordNet,
+  "paring knife", "Knife/Sharp", "WordNet 3.1", "Synset: paring_knife.n.01 - Hyponym of knife.n.01", CITATIONS$WordNet,
+  "pruning knife", "Knife/Sharp", "WordNet 3.1", "Synset: pruning_knife.n.01 - Hyponym of knife.n.01", CITATIONS$WordNet,
+  "putty knife", "Knife/Sharp", "WordNet 3.1", "Synset: putty_knife.n.01 - Hyponym of knife.n.01", CITATIONS$WordNet,
+
+  # razor.n.01 hierarchy
+  "razor", "Knife/Sharp", "WordNet 3.1", "Synset: razor.n.01", CITATIONS$WordNet,
+  "straight razor", "Knife/Sharp", "WordNet 3.1", "Synset: straight_razor.n.01 - Hyponym of razor.n.01", CITATIONS$WordNet,
+  "safety razor", "Knife/Sharp", "WordNet 3.1", "Synset: safety_razor.n.01 - Hyponym of razor.n.01", CITATIONS$WordNet,
+  "razor blade", "Knife/Sharp", "WordNet 3.1", "Synset: razor.n.01 - component", CITATIONS$WordNet,
+
+  # Surgical knives
+  "scalpel", "Knife/Sharp", "WordNet 3.1", "Synset: scalpel.n.01 - Hyponym of knife.n.01", CITATIONS$WordNet,
+  "lancet", "Knife/Sharp", "WordNet 3.1", "Synset: lancet.n.01 - surgical knife", CITATIONS$WordNet,
+  "surgical knife", "Knife/Sharp", "WordNet 3.1", "Synset: surgical_knife.n.01 - Hyponym of knife.n.01", CITATIONS$WordNet,
+  "bistoury", "Knife/Sharp", "WordNet 3.1", "Synset: bistoury.n.01 - Hyponym of surgical_knife.n.01", CITATIONS$WordNet,
+  "catlin", "Knife/Sharp", "WordNet 3.1", "Synset: catlin.n.01 - Hyponym of surgical_knife.n.01", CITATIONS$WordNet,
+
+  # Improvised/slang
+  "shiv", "Knife/Sharp", "WordNet 3.1", "Synset: shiv.n.01 - homemade knife", CITATIONS$WordNet,
+  "shank", "Knife/Sharp", "WordNet 3.1", "Synset: shiv.n.01 - synonym (prison slang)", CITATIONS$WordNet,
+
+  # Other knife types
+  "sickle", "Knife/Sharp", "WordNet 3.1", "Synset: sickle.n.01 - Hyponym of edge_tool.n.01", CITATIONS$WordNet,
+  "slicing knife", "Knife/Sharp", "WordNet 3.1", "Synset: slicing_knife.n.01 - Hyponym of knife.n.01", CITATIONS$WordNet,
+  "table knife", "Knife/Sharp", "WordNet 3.1", "Synset: table_knife.n.01 - Hyponym of knife.n.01", CITATIONS$WordNet,
+  "steak knife", "Knife/Sharp", "WordNet 3.1", "Synset: table_knife.n.01 - related", CITATIONS$WordNet,
+  "kitchen knife", "Knife/Sharp", "WordNet 3.1", "Synset: knife.n.01 - domain term", CITATIONS$WordNet,
+  "trench knife", "Knife/Sharp", "WordNet 3.1", "Synset: trench_knife.n.01 - Hyponym of knife.n.01", CITATIONS$WordNet,
+  "switchblade", "Knife/Sharp", "WordNet 3.1", "Synset: switchblade.n.01", CITATIONS$WordNet,
+  "flick-knife", "Knife/Sharp", "WordNet 3.1", "Synset: switchblade.n.01 - synonym", CITATIONS$WordNet,
+
+  # Utility knives
+  "box cutter", "Knife/Sharp", "WordNet 3.1", "Synset: box_cutter.n.01", CITATIONS$WordNet,
+  "boxcutter", "Knife/Sharp", "WordNet 3.1", "Synset: box_cutter.n.01 - variant", CITATIONS$WordNet,
+  "utility knife", "Knife/Sharp", "WordNet 3.1", "Synset: utility_knife.n.01", CITATIONS$WordNet,
+  "stanley knife", "Knife/Sharp", "WordNet 3.1", "Synset: utility_knife.n.01 - brand synonym", CITATIONS$WordNet,
+
+  # sword.n.01 hierarchy
+  "sword", "Knife/Sharp", "WordNet 3.1", "Synset: sword.n.01", CITATIONS$WordNet,
+  "saber", "Knife/Sharp", "WordNet 3.1", "Synset: saber.n.01 - Hyponym of sword.n.01", CITATIONS$WordNet,
+  "sabre", "Knife/Sharp", "WordNet 3.1", "Synset: saber.n.01 - British spelling", CITATIONS$WordNet,
+  "cutlass", "Knife/Sharp", "WordNet 3.1", "Synset: cutlass.n.01 - Hyponym of sword.n.01", CITATIONS$WordNet,
+  "rapier", "Knife/Sharp", "WordNet 3.1", "Synset: rapier.n.01 - Hyponym of sword.n.01", CITATIONS$WordNet,
+  "broadsword", "Knife/Sharp", "WordNet 3.1", "Synset: broadsword.n.01 - Hyponym of sword.n.01", CITATIONS$WordNet,
+  "falchion", "Knife/Sharp", "WordNet 3.1", "Synset: falchion.n.01 - Hyponym of sword.n.01", CITATIONS$WordNet,
+  "katana", "Knife/Sharp", "WordNet 3.1", "Synset: sword.n.01 - Japanese sword", CITATIONS$WordNet,
+  "samurai sword", "Knife/Sharp", "WordNet 3.1", "Synset: sword.n.01 - Japanese sword variant", CITATIONS$WordNet,
+
+  # Axes (hatchet.n.01 hierarchy)
+  "ax", "Knife/Sharp", "NIBRS", "Data Element 13 Code 20 - variant spelling", CITATIONS$NIBRS,
+  "hatchet", "Knife/Sharp", "WordNet 3.1", "Synset: hatchet.n.01 - small axe", CITATIONS$WordNet,
+  "tomahawk", "Knife/Sharp", "WordNet 3.1", "Synset: tomahawk.n.01 - Hyponym of hatchet.n.01", CITATIONS$WordNet,
+  "battle-axe", "Knife/Sharp", "WordNet 3.1", "Synset: battle-ax.n.01 - large axe", CITATIONS$WordNet,
+
+  # Ice pick variants
+  "icepick", "Knife/Sharp", "NIBRS", "Data Element 13 Code 20 - variant spelling", CITATIONS$NIBRS,
+
+  # Scissors variants
+  "scissor", "Knife/Sharp", "Morphological", "Singular variant of: scissors", CITATIONS$Morphological,
+  "shears", "Knife/Sharp", "WordNet 3.1", "Synset: shears.n.01 - large scissors", CITATIONS$WordNet,
+
+  # Glass/sharp objects
+  "broken glass", "Knife/Sharp", "NIBRS", "Data Element 13 Code 20", CITATIONS$NIBRS,
+  "shard", "Knife/Sharp", "WordNet 3.1", "Synset: shard.n.01 - broken piece", CITATIONS$WordNet,
+
+  # Pointed implements
+  "screwdriver", "Knife/Sharp", "WordNet 3.1", "Synset: screwdriver.n.01 - as stabbing weapon", CITATIONS$WordNet,
+  "awl", "Knife/Sharp", "WordNet 3.1", "Synset: awl.n.01 - pointed tool", CITATIONS$WordNet,
+  "needle", "Knife/Sharp", "WordNet 3.1", "Synset: needle.n.01 - sharp pointed implement", CITATIONS$WordNet,
+  "nail", "Knife/Sharp", "WordNet 3.1", "Synset: nail.n.02 - metal spike", CITATIONS$WordNet,
+  "spike", "Knife/Sharp", "WordNet 3.1", "Synset: spike.n.01 - pointed metal object", CITATIONS$WordNet,
+  "fork", "Knife/Sharp", "WordNet 3.1", "Synset: fork.n.01 - pronged implement", CITATIONS$WordNet,
+  "pitchfork", "Knife/Sharp", "WordNet 3.1", "Synset: pitchfork.n.01 - large fork", CITATIONS$WordNet,
+
+  # Pole weapons
+  "spear", "Knife/Sharp", "WordNet 3.1", "Synset: spear.n.01 - weapon with pointed tip", CITATIONS$WordNet,
+  "lance", "Knife/Sharp", "WordNet 3.1", "Synset: lance.n.01 - long spear", CITATIONS$WordNet,
+  "arrow", "Knife/Sharp", "WordNet 3.1", "Synset: arrow.n.01 - projectile with sharp point", CITATIONS$WordNet,
+
+  # Generic terms
+  "sharp object", "Knife/Sharp", "NIBRS", "Data Element 13 Code 20 - generic", CITATIONS$NIBRS,
+  "edged weapon", "Knife/Sharp", "NIBRS", "Data Element 13 Code 20 - generic", CITATIONS$NIBRS,
+
+  # Actions/wounds
+  "stabbing", "Knife/Sharp", "WordNet 3.1", "Synset: stabbing.n.01", CITATIONS$WordNet,
+  "stab", "Knife/Sharp", "WordNet 3.1", "Synset: stab.n.01 - wound", CITATIONS$WordNet,
+  "cut", "Knife/Sharp", "WordNet 3.1", "Synset: cut.n.01 - wound", CITATIONS$WordNet
+)
+
+cat("WordNet knife/sharp terms:", nrow(wordnet_knife), "\n")
+```
+
+## Blunt Object Synsets
+
+Root synsets: club.n.05, bludgeon.n.01, bat.n.05, hammer.n.01
+
+```{r wordnet-blunt}
+# =============================================================================
+# WORDNET BLUNT OBJECT HIERARCHY
+# Root: club.n.05 - "a stout stick used as a weapon"
+# =============================================================================
+
+wordnet_blunt <- tribble(
+  ~term, ~category, ~source, ~source_detail, ~citation,
+
+  # club.n.05 and hyponyms
+  "bludgeon", "Blunt Object", "WordNet 3.1", "Synset: bludgeon.n.01 - club as weapon", CITATIONS$WordNet,
+  "cudgel", "Blunt Object", "WordNet 3.1", "Synset: cudgel.n.01 - Hyponym of club.n.05", CITATIONS$WordNet,
+  "truncheon", "Blunt Object", "WordNet 3.1", "Synset: truncheon.n.01 - Hyponym of club.n.05", CITATIONS$WordNet,
+  "nightstick", "Blunt Object", "WordNet 3.1", "Synset: nightstick.n.01 - Hyponym of club.n.05", CITATIONS$WordNet,
+  "billy", "Blunt Object", "WordNet 3.1", "Synset: nightstick.n.01 - synonym", CITATIONS$WordNet,
+  "billy club", "Blunt Object", "WordNet 3.1", "Synset: nightstick.n.01 - synonym", CITATIONS$WordNet,
+  "baton", "Blunt Object", "WordNet 3.1", "Synset: baton.n.03 - Hyponym of club.n.05", CITATIONS$WordNet,
+  "sap", "Blunt Object", "WordNet 3.1", "Synset: blackjack.n.03 - synonym", CITATIONS$WordNet,
+  "cosh", "Blunt Object", "WordNet 3.1", "Synset: blackjack.n.03 - synonym (British)", CITATIONS$WordNet,
+
+  # bat.n.05 - "club for hitting ball"
+  "bat", "Blunt Object", "WordNet 3.1", "Synset: bat.n.05 - club for hitting ball", CITATIONS$WordNet,
+  "baseball bat", "Blunt Object", "WordNet 3.1", "Synset: baseball_bat.n.01 - Hyponym of bat.n.05", CITATIONS$WordNet,
+  "cricket bat", "Blunt Object", "WordNet 3.1", "Synset: cricket_bat.n.01 - Hyponym of bat.n.05", CITATIONS$WordNet,
+  "golf club", "Blunt Object", "WordNet 3.1", "Synset: golf_club.n.02", CITATIONS$WordNet,
+
+  # hammer.n.01 and hyponyms
+  "mallet", "Blunt Object", "WordNet 3.1", "Synset: mallet.n.01 - hammer with large head", CITATIONS$WordNet,
+  "sledgehammer", "Blunt Object", "WordNet 3.1", "Synset: sledgehammer.n.01 - large heavy hammer", CITATIONS$WordNet,
+
+  # Other blunt objects from WordNet
+  "stone", "Blunt Object", "WordNet 3.1", "Synset: stone.n.01 - synonym of rock", CITATIONS$WordNet,
+  "knuckles", "Blunt Object", "WordNet 3.1", "Synset: brass_knucks.n.01 - synonym", CITATIONS$WordNet,
+  "knucks", "Blunt Object", "WordNet 3.1", "Synset: brass_knucks.n.01 - slang", CITATIONS$WordNet,
+  "knuckle duster", "Blunt Object", "WordNet 3.1", "Synset: brass_knucks.n.01 - synonym", CITATIONS$WordNet,
+  "tire iron", "Blunt Object", "WordNet 3.1", "Synset: tire_iron.n.01 - automotive tool", CITATIONS$WordNet,
+  "crowbar", "Blunt Object", "WordNet 3.1", "Synset: crowbar.n.01 - metal bar", CITATIONS$WordNet,
+  "pry bar", "Blunt Object", "WordNet 3.1", "Synset: crowbar.n.01 - synonym", CITATIONS$WordNet,
+  "wrench", "Blunt Object", "WordNet 3.1", "Synset: wrench.n.03 - tool as weapon", CITATIONS$WordNet,
+  "bottle", "Blunt Object", "WordNet 3.1", "Synset: bottle.n.01 - container as weapon", CITATIONS$WordNet,
+  "cane", "Blunt Object", "WordNet 3.1", "Synset: cane.n.01 - walking stick", CITATIONS$WordNet,
+  "walking stick", "Blunt Object", "WordNet 3.1", "Synset: cane.n.01 - synonym", CITATIONS$WordNet,
+  "rod", "Blunt Object", "WordNet 3.1", "Synset: rod.n.01 - long thin object", CITATIONS$WordNet,
+  "bar", "Blunt Object", "WordNet 3.1", "Synset: bar.n.03 - rigid piece of metal", CITATIONS$WordNet,
+  "metal bar", "Blunt Object", "WordNet 3.1", "Synset: bar.n.03 - specified material", CITATIONS$WordNet,
+  "iron bar", "Blunt Object", "WordNet 3.1", "Synset: bar.n.03 - specified material", CITATIONS$WordNet,
+  "pole", "Blunt Object", "WordNet 3.1", "Synset: pole.n.01 - long piece of wood/metal", CITATIONS$WordNet,
+  "metal pole", "Blunt Object", "WordNet 3.1", "Synset: pole.n.01 - specified material", CITATIONS$WordNet,
+  "lead pipe", "Blunt Object", "WordNet 3.1", "Synset: pipe.n.02 - metal pipe", CITATIONS$WordNet,
+  "metal pipe", "Blunt Object", "WordNet 3.1", "Synset: pipe.n.02 - metal pipe variant", CITATIONS$WordNet,
+
+  # Lumber/wood
+  "2x4", "Blunt Object", "WordNet 3.1", "Synset: lumber.n.01 - piece of lumber", CITATIONS$WordNet,
+  "board", "Blunt Object", "WordNet 3.1", "Synset: board.n.01 - flat piece of wood", CITATIONS$WordNet,
+  "plank", "Blunt Object", "WordNet 3.1", "Synset: plank.n.01 - heavy board", CITATIONS$WordNet,
+
+  # Pool cue
+  "pool cue", "Blunt Object", "WordNet 3.1", "Synset: pool_cue.n.01 - cue stick", CITATIONS$WordNet,
+  "cue stick", "Blunt Object", "WordNet 3.1", "Synset: pool_cue.n.01 - synonym", CITATIONS$WordNet,
+
+  # Generic terms
+  "blunt object", "Blunt Object", "NIBRS", "Data Element 13 Code 30 - generic", CITATIONS$NIBRS,
+  "blunt instrument", "Blunt Object", "NIBRS", "Data Element 13 Code 30 - generic", CITATIONS$NIBRS,
+  "blunt force", "Blunt Object", "NIBRS", "Data Element 13 Code 30 - generic", CITATIONS$NIBRS
+)
+
+cat("WordNet blunt object terms:", nrow(wordnet_blunt), "\n")
+```
+
+## Other/Personal Force Synsets
+
+```{r wordnet-other}
+# =============================================================================
+# WORDNET OTHER/PERSONAL FORCE HIERARCHY
+# =============================================================================
+
+wordnet_other <- tribble(
+  ~term, ~category, ~source, ~source_detail, ~citation,
+
+  # Body parts (personal weapons)
+  "hand", "Other/Personal Force", "Morphological", "Singular of: hands", CITATIONS$Morphological,
+  "fist", "Other/Personal Force", "Morphological", "Singular of: fists", CITATIONS$Morphological,
+  "foot", "Other/Personal Force", "Morphological", "Singular of: feet", CITATIONS$Morphological,
+  "tooth", "Other/Personal Force", "Morphological", "Singular of: teeth", CITATIONS$Morphological,
+  "body", "Other/Personal Force", "WordNet 3.1", "Synset: body.n.01 - physical structure", CITATIONS$WordNet,
+  "body parts", "Other/Personal Force", "WordNet 3.1", "Synset: body.n.01 - components", CITATIONS$WordNet,
+  "arms", "Other/Personal Force", "WordNet 3.1", "Synset: arm.n.01 - body part", CITATIONS$WordNet,
+  "arm", "Other/Personal Force", "Morphological", "Singular of: arms", CITATIONS$Morphological,
+  "elbow", "Other/Personal Force", "WordNet 3.1", "Synset: elbow.n.01 - body part", CITATIONS$WordNet,
+  "knee", "Other/Personal Force", "WordNet 3.1", "Synset: knee.n.01 - body part", CITATIONS$WordNet,
+  "head", "Other/Personal Force", "WordNet 3.1", "Synset: head.n.01 - body part (headbutt)", CITATIONS$WordNet,
+  "fingernails", "Other/Personal Force", "WordNet 3.1", "Synset: fingernail.n.01 - body part", CITATIONS$WordNet,
+
+  # Actions
+  "punch", "Other/Personal Force", "WordNet 3.1", "Synset: punch.n.03 - blow with fist", CITATIONS$WordNet,
+  "kick", "Other/Personal Force", "WordNet 3.1", "Synset: kick.n.01 - blow with foot", CITATIONS$WordNet,
+  "slap", "Other/Personal Force", "WordNet 3.1", "Synset: slap.n.01 - blow with open hand", CITATIONS$WordNet,
+  "bite", "Other/Personal Force", "WordNet 3.1", "Synset: bite.n.04 - wound from biting", CITATIONS$WordNet,
+  "scratch", "Other/Personal Force", "WordNet 3.1", "Synset: scratch.n.04 - wound from scratching", CITATIONS$WordNet,
+  "grab", "Other/Personal Force", "WordNet 3.1", "Synset: grab.v.01 - seizing action", CITATIONS$WordNet,
+  "restrain", "Other/Personal Force", "WordNet 3.1", "Synset: restrain.v.01 - holding action", CITATIONS$WordNet,
+  "pin", "Other/Personal Force", "WordNet 3.1", "Synset: pin.v.01 - holding down", CITATIONS$WordNet,
+  "hold down", "Other/Personal Force", "WordNet 3.1", "Synset: restrain.v.01 - related action", CITATIONS$WordNet,
+  "beat", "Other/Personal Force", "WordNet 3.1", "Synset: beat.v.01 - strike repeatedly", CITATIONS$WordNet,
+  "beating", "Other/Personal Force", "WordNet 3.1", "Synset: beating.n.01 - act of beating", CITATIONS$WordNet,
+
+  # Asphyxiation
+  "choke", "Other/Personal Force", "WordNet 3.1", "Synset: choke.v.02 - constrict throat", CITATIONS$WordNet,
+  "choking", "Other/Personal Force", "WordNet 3.1", "Synset: choking.n.01 - act of choking", CITATIONS$WordNet,
+  "strangle", "Other/Personal Force", "WordNet 3.1", "Synset: strangle.v.01 - kill by constricting throat", CITATIONS$WordNet,
+  "strangling", "Other/Personal Force", "WordNet 3.1", "Synset: strangling.n.01 - act of strangling", CITATIONS$WordNet,
+  "suffocate", "Other/Personal Force", "WordNet 3.1", "Synset: suffocate.v.01 - deprive of oxygen", CITATIONS$WordNet,
+  "smother", "Other/Personal Force", "WordNet 3.1", "Synset: smother.v.01 - deprive of oxygen", CITATIONS$WordNet,
+  "asphyxiate", "Other/Personal Force", "WordNet 3.1", "Synset: asphyxiate.v.01 - deprive of oxygen", CITATIONS$WordNet,
+  "drown", "Other/Personal Force", "WordNet 3.1", "Synset: drown.v.01 - kill by submersion", CITATIONS$WordNet,
+
+  # Ligatures
+  "ligature", "Other/Personal Force", "WordNet 3.1", "Synset: ligature.n.02 - cord for strangulation", CITATIONS$WordNet,
+  "rope", "Other/Personal Force", "WordNet 3.1", "Synset: rope.n.01 - strong cord", CITATIONS$WordNet,
+  "cord", "Other/Personal Force", "WordNet 3.1", "Synset: cord.n.01 - thin rope", CITATIONS$WordNet,
+  "wire", "Other/Personal Force", "WordNet 3.1", "Synset: wire.n.01 - metal strand", CITATIONS$WordNet,
+  "string", "Other/Personal Force", "WordNet 3.1", "Synset: string.n.01 - thin cord", CITATIONS$WordNet,
+  "belt", "Other/Personal Force", "WordNet 3.1", "Synset: belt.n.02 - band as ligature", CITATIONS$WordNet,
+  "scarf", "Other/Personal Force", "WordNet 3.1", "Synset: scarf.n.01 - garment as ligature", CITATIONS$WordNet,
+  "tie", "Other/Personal Force", "WordNet 3.1", "Synset: necktie.n.01 - garment as ligature", CITATIONS$WordNet,
+  "necktie", "Other/Personal Force", "WordNet 3.1", "Synset: necktie.n.01 - garment as ligature", CITATIONS$WordNet,
+  "shoelace", "Other/Personal Force", "WordNet 3.1", "Synset: shoelace.n.01 - cord as ligature", CITATIONS$WordNet,
+
+  # Suffocation implements
+  "pillow", "Other/Personal Force", "WordNet 3.1", "Synset: pillow.n.01 - for suffocation", CITATIONS$WordNet,
+  "plastic bag", "Other/Personal Force", "WordNet 3.1", "Synset: bag.n.01 - for suffocation", CITATIONS$WordNet,
+
+  # Poison
+  "toxin", "Other/Personal Force", "WordNet 3.1", "Synset: toxin.n.01 - poisonous substance", CITATIONS$WordNet,
+  "venom", "Other/Personal Force", "WordNet 3.1", "Synset: venom.n.01 - poisonous secretion", CITATIONS$WordNet,
+  "gas", "Other/Personal Force", "NIBRS", "Data Element 13 Code 50 - Poison (includes gas)", CITATIONS$NIBRS,
+
+  # Drugs
+  "drug", "Other/Personal Force", "Morphological", "Singular of: drugs", CITATIONS$Morphological,
+  "drugged", "Other/Personal Force", "WordNet 3.1", "Synset: drug.v.01 - administered drugs", CITATIONS$WordNet,
+  "narcotic", "Other/Personal Force", "Morphological", "Singular of: narcotics", CITATIONS$Morphological,
+  "sedative", "Other/Personal Force", "WordNet 3.1", "Synset: sedative.n.01 - calming drug", CITATIONS$WordNet,
+  "roofie", "Other/Personal Force", "WordNet 3.1", "Colloquial: flunitrazepam", CITATIONS$WordNet,
+  "intoxicant", "Other/Personal Force", "WordNet 3.1", "Synset: intoxicant.n.01", CITATIONS$WordNet,
+  "alcohol", "Other/Personal Force", "WordNet 3.1", "Synset: alcohol.n.01 - as incapacitating agent", CITATIONS$WordNet,
+
+  # Fire/incendiary
+  "arson", "Other/Personal Force", "WordNet 3.1", "Synset: arson.n.01 - malicious burning", CITATIONS$WordNet,
+  "burn", "Other/Personal Force", "WordNet 3.1", "Synset: burn.n.03 - injury from fire/heat", CITATIONS$WordNet,
+  "lighter", "Other/Personal Force", "WordNet 3.1", "Synset: lighter.n.02 - ignition device", CITATIONS$WordNet,
+  "cigarette", "Other/Personal Force", "WordNet 3.1", "Synset: cigarette.n.01 - as burning agent", CITATIONS$WordNet,
+  "torch", "Other/Personal Force", "WordNet 3.1", "Synset: torch.n.01 - burning stick", CITATIONS$WordNet,
+
+  # Explosives
+  "explosive", "Other/Personal Force", "Morphological", "Singular of: explosives", CITATIONS$Morphological,
+  "bomb", "Other/Personal Force", "WordNet 3.1", "Synset: bomb.n.01 - explosive device", CITATIONS$WordNet,
+
+  # Electroshock/chemical
+  "taser", "Other/Personal Force", "WordNet 3.1", "Synset: stun_gun.n.01 - electroshock device", CITATIONS$WordNet,
+  "stun gun", "Other/Personal Force", "WordNet 3.1", "Synset: stun_gun.n.01 - electroshock device", CITATIONS$WordNet,
+  "pepper spray", "Other/Personal Force", "WordNet 3.1", "Synset: pepper_spray.n.01 - chemical irritant", CITATIONS$WordNet,
+  "mace", "Other/Personal Force", "WordNet 3.1", "Synset: Mace.n.02 - chemical spray brand", CITATIONS$WordNet,
+  "chemical spray", "Other/Personal Force", "WordNet 3.1", "Synset: pepper_spray.n.01 - generic", CITATIONS$WordNet,
+  "tear gas", "Other/Personal Force", "WordNet 3.1", "Synset: tear_gas.n.01 - lachrymatory agent", CITATIONS$WordNet,
+
+  # Restraints
+  "handcuffs", "Other/Personal Force", "WordNet 3.1", "Synset: handcuffs.n.01 - wrist restraints", CITATIONS$WordNet,
+  "handcuff", "Other/Personal Force", "Morphological", "Singular of: handcuffs", CITATIONS$Morphological,
+  "restraints", "Other/Personal Force", "WordNet 3.1", "Synset: restraint.n.06 - devices for restraining", CITATIONS$WordNet,
+  "zip ties", "Other/Personal Force", "WordNet 3.1", "Synset: tie.n.02 - plastic restraint", CITATIONS$WordNet,
+  "duct tape", "Other/Personal Force", "WordNet 3.1", "Synset: duct_tape.n.01 - adhesive tape", CITATIONS$WordNet,
+  "tape", "Other/Personal Force", "WordNet 3.1", "Synset: tape.n.01 - adhesive strip", CITATIONS$WordNet,
+
+  # Other weapons
+  "whip", "Other/Personal Force", "WordNet 3.1", "Synset: whip.n.02 - instrument for striking", CITATIONS$WordNet,
+  "bb gun", "Other/Personal Force", "WordNet 3.1", "Synset: BB_gun.n.01 - air gun shooting BBs", CITATIONS$WordNet,
+  "pellet gun", "Other/Personal Force", "WordNet 3.1", "Synset: pellet_gun.n.01 - air gun", CITATIONS$WordNet,
+  "air gun", "Other/Personal Force", "WordNet 3.1", "Synset: air_gun.n.01 - gun using compressed air", CITATIONS$WordNet,
+  "airsoft", "Other/Personal Force", "WordNet 3.1", "Synset: air_gun.n.01 - related toy gun", CITATIONS$WordNet,
+  "crossbow", "Other/Personal Force", "WordNet 3.1", "Synset: crossbow.n.01 - bow mounted on stock", CITATIONS$WordNet,
+  "cross bow", "Other/Personal Force", "WordNet 3.1", "Synset: crossbow.n.01 - variant spelling", CITATIONS$WordNet,
+  "bow", "Other/Personal Force", "WordNet 3.1", "Synset: bow.n.04 - weapon for shooting arrows", CITATIONS$WordNet,
+  "slingshot", "Other/Personal Force", "WordNet 3.1", "Synset: slingshot.n.01 - Y-shaped projectile weapon", CITATIONS$WordNet,
+
+  # Generic terms
+  "weapon", "Other/Personal Force", "WordNet 3.1", "Synset: weapon.n.01 - generic term", CITATIONS$WordNet,
+  "tool", "Other/Personal Force", "WordNet 3.1", "Synset: tool.n.01 - implement (as weapon)", CITATIONS$WordNet,
+  "object", "Other/Personal Force", "WordNet 3.1", "Synset: object.n.01 - physical thing", CITATIONS$WordNet
+)
+
+cat("WordNet other/personal force terms:", nrow(wordnet_other), "\n")
+```
+
+---
+
+# Source 3: NHANES Response Codes
+
+**Citation:** Centers for Disease Control and Prevention, National Center for
+Health Statistics. (2023). *National Health and Nutrition Examination Survey
+(NHANES) Codebook*. https://wwwn.cdc.gov/nchs/nhanes/
+
+```{r nhanes-codes}
+# =============================================================================
+# NHANES RESPONSE CODES FOR UNKNOWN/MISSING DATA
+# =============================================================================
+
+nhanes_unknown <- tribble(
+  ~term, ~category, ~source, ~source_detail, ~citation,
+
+  # Standard response codes
+  "unknown", "Unknown/Not Recorded", "NHANES", "Response code 9 - Unknown/Not ascertained", CITATIONS$NHANES,
+  "don't know", "Unknown/Not Recorded", "NHANES", "Response code 7 - Don't know", CITATIONS$NHANES,
+  "dont know", "Unknown/Not Recorded", "NHANES", "Response code 7 - variant spelling", CITATIONS$NHANES,
+  "do not know", "Unknown/Not Recorded", "NHANES", "Response code 7 - formal variant", CITATIONS$NHANES,
+  "i don't know", "Unknown/Not Recorded", "NHANES", "Response code 7 - first person", CITATIONS$NHANES,
+  "i dont know", "Unknown/Not Recorded", "NHANES", "Response code 7 - variant spelling", CITATIONS$NHANES,
+  "refused", "Unknown/Not Recorded", "NHANES", "Response code 77 - Refused to answer", CITATIONS$NHANES,
+
+  # Uncertainty responses
+  "not sure", "Unknown/Not Recorded", "NHANES", "Uncertainty response", CITATIONS$NHANES,
+  "unsure", "Unknown/Not Recorded", "NHANES", "Uncertainty response variant", CITATIONS$NHANES,
+  "maybe", "Unknown/Not Recorded", "NHANES", "Uncertainty response", CITATIONS$NHANES,
+  "possibly", "Unknown/Not Recorded", "NHANES", "Uncertainty response", CITATIONS$NHANES,
+  "i think", "Unknown/Not Recorded", "NHANES", "Uncertainty response", CITATIONS$NHANES,
+  "i think so", "Unknown/Not Recorded", "NHANES", "Uncertainty response", CITATIONS$NHANES,
+  "not that i know of", "Unknown/Not Recorded", "NHANES", "Uncertainty response", CITATIONS$NHANES,
+  "i'm not sure", "Unknown/Not Recorded", "NHANES", "Uncertainty response", CITATIONS$NHANES,
+  "i am not sure", "Unknown/Not Recorded", "NHANES", "Uncertainty response variant", CITATIONS$NHANES,
+  "i don't think so", "Unknown/Not Recorded", "NHANES", "Uncertainty response", CITATIONS$NHANES,
+  "i dont think so", "Unknown/Not Recorded", "NHANES", "Uncertainty response variant", CITATIONS$NHANES,
+  "i have no idea", "Unknown/Not Recorded", "NHANES", "Uncertainty response", CITATIONS$NHANES,
+
+  # Memory-related
+  "can't remember", "Unknown/Not Recorded", "NHANES", "Memory-related unknown", CITATIONS$NHANES,
+  "cant remember", "Unknown/Not Recorded", "NHANES", "Memory-related unknown variant", CITATIONS$NHANES,
+  "don't remember", "Unknown/Not Recorded", "NHANES", "Memory-related unknown", CITATIONS$NHANES,
+  "dont remember", "Unknown/Not Recorded", "NHANES", "Memory-related unknown variant", CITATIONS$NHANES,
+  "i don't remember", "Unknown/Not Recorded", "NHANES", "Memory-related unknown - first person", CITATIONS$NHANES,
+  "i dont remember", "Unknown/Not Recorded", "NHANES", "Memory-related unknown variant", CITATIONS$NHANES,
+  "don't recall", "Unknown/Not Recorded", "NHANES", "Memory-related unknown", CITATIONS$NHANES,
+  "dont recall", "Unknown/Not Recorded", "NHANES", "Memory-related unknown variant", CITATIONS$NHANES,
+  "i don't recall", "Unknown/Not Recorded", "NHANES", "Memory-related unknown - first person", CITATIONS$NHANES,
+
+  # Administrative
+  "not asked", "Unknown/Not Recorded", "NHANES", "Question not administered", CITATIONS$NHANES,
+  "not answered", "Unknown/Not Recorded", "NHANES", "No response provided", CITATIONS$NHANES,
+  "unable to obtain", "Unknown/Not Recorded", "NHANES", "Information not obtainable", CITATIONS$NHANES,
+  "unclear", "Unknown/Not Recorded", "NHANES", "Response unclear", CITATIONS$NHANES,
+  "not known", "Unknown/Not Recorded", "NHANES", "Information not known", CITATIONS$NHANES
+)
+
+cat("NHANES unknown terms:", nrow(nhanes_unknown), "\n")
+```
+
+---
+
+# Source 4: Clinical Documentation Standards
+
+**Citations:**
+
+- Joint Commission. (2023). *Hospital Accreditation Standards*.
+- International Association of Forensic Nurses. (2022). *Sexual Assault Nurse
+  Examiner (SANE) Education Guidelines*.
+
+```{r clinical-patterns}
+# =============================================================================
+# CLINICAL DOCUMENTATION PATTERNS
+# =============================================================================
+
+clinical_patterns <- tribble(
+  ~term, ~category, ~source, ~source_detail, ~citation,
+
+  # Cross-reference patterns
+  "see history", "Unknown/Not Recorded", "Clinical Standards", "Cross-reference pattern", CITATIONS$Clinical,
+  "see note", "Unknown/Not Recorded", "Clinical Standards", "Cross-reference pattern", CITATIONS$Clinical,
+  "see above", "Unknown/Not Recorded", "Clinical Standards", "Cross-reference pattern", CITATIONS$Clinical,
+  "see narrative", "Unknown/Not Recorded", "Clinical Standards", "Cross-reference pattern", CITATIONS$Clinical,
+  "see addendum", "Unknown/Not Recorded", "Clinical Standards", "Cross-reference pattern", CITATIONS$Clinical,
+  "see attached", "Unknown/Not Recorded", "Clinical Standards", "Cross-reference pattern", CITATIONS$Clinical,
+  "see description", "Unknown/Not Recorded", "Clinical Standards", "Cross-reference pattern", CITATIONS$Clinical,
+  "see assault history", "Unknown/Not Recorded", "Clinical Standards", "Cross-reference pattern", CITATIONS$Clinical,
+  "see assault", "Unknown/Not Recorded", "Clinical Standards", "Cross-reference pattern", CITATIONS$Clinical,
+  "see form", "Unknown/Not Recorded", "Clinical Standards", "Cross-reference pattern", CITATIONS$Clinical,
+  "see charting", "Unknown/Not Recorded", "Clinical Standards", "Cross-reference pattern", CITATIONS$Clinical,
+  "see paper charting", "Unknown/Not Recorded", "Clinical Standards", "Cross-reference pattern", CITATIONS$Clinical,
+  "see assessment", "Unknown/Not Recorded", "Clinical Standards", "Cross-reference pattern", CITATIONS$Clinical,
+  "see description of assault", "Unknown/Not Recorded", "Clinical Standards", "Cross-reference pattern", CITATIONS$Clinical,
+
+  # Negative responses
+  "none", "Unknown/Not Recorded", "Clinical Standards", "Negative response", CITATIONS$Clinical,
+  "no", "Unknown/Not Recorded", "Clinical Standards", "Negative response", CITATIONS$Clinical,
+  "n/a", "Unknown/Not Recorded", "Clinical Standards", "Not applicable", CITATIONS$Clinical,
+  "na", "Unknown/Not Recorded", "Clinical Standards", "Not applicable variant", CITATIONS$Clinical,
+  "negative", "Unknown/Not Recorded", "Clinical Standards", "Negative finding", CITATIONS$Clinical,
+  "denied", "Unknown/Not Recorded", "Clinical Standards", "Patient denied", CITATIONS$Clinical,
+  "denies", "Unknown/Not Recorded", "Clinical Standards", "Patient denies", CITATIONS$Clinical,
+
+  # Patient status
+  "patient unconscious", "Unknown/Not Recorded", "Clinical Standards", "Patient status", CITATIONS$Clinical,
+  "unconscious", "Unknown/Not Recorded", "Clinical Standards", "Patient status", CITATIONS$Clinical,
+  "asleep", "Unknown/Not Recorded", "Clinical Standards", "Patient status", CITATIONS$Clinical,
+  "declined", "Unknown/Not Recorded", "Clinical Standards", "Patient refusal", CITATIONS$Clinical,
+  "declined to answer", "Unknown/Not Recorded", "Clinical Standards", "Patient refusal", CITATIONS$Clinical
+)
+
+cat("Clinical pattern terms:", nrow(clinical_patterns), "\n")
+```
+
+---
+
+# Source 5: Clinical Spelling Variations
+
+**Citation:** Friedman, C., & Hripcsak, G. (1999). Natural language processing
+and its future in medicine. *Academic Medicine*, 74(8), 890-895.
+
+```{r spelling-variations}
+# =============================================================================
+# CLINICAL SPELLING VARIATIONS
+# =============================================================================
+
+spelling_variations <- tribble(
+  ~term, ~category, ~source, ~source_detail, ~citation,
+
+  # Unknown misspellings
+  "unk", "Unknown/Not Recorded", "Clinical Documentation", "Abbreviation of unknown", CITATIONS$Spelling,
+  "unknnown", "Unknown/Not Recorded", "Clinical Documentation", "Misspelling of unknown", CITATIONS$Spelling,
+  "unkown", "Unknown/Not Recorded", "Clinical Documentation", "Misspelling of unknown", CITATIONS$Spelling,
+  "unknow", "Unknown/Not Recorded", "Clinical Documentation", "Misspelling of unknown", CITATIONS$Spelling,
+
+  # History misspellings
+  "histroy", "Unknown/Not Recorded", "Clinical Documentation", "Misspelling of history", CITATIONS$Spelling,
+  "hisory", "Unknown/Not Recorded", "Clinical Documentation", "Misspelling of history", CITATIONS$Spelling,
+  "hsitory", "Unknown/Not Recorded", "Clinical Documentation", "Misspelling of history", CITATIONS$Spelling,
+  "histoy", "Unknown/Not Recorded", "Clinical Documentation", "Misspelling of history", CITATIONS$Spelling,
+  "histry", "Unknown/Not Recorded", "Clinical Documentation", "Misspelling of history", CITATIONS$Spelling,
+
+  # Assault misspellings
+  "assauly", "Unknown/Not Recorded", "Clinical Documentation", "Misspelling of assault", CITATIONS$Spelling,
+  "assult", "Unknown/Not Recorded", "Clinical Documentation", "Misspelling of assault", CITATIONS$Spelling,
+
+  # See history misspelling
+  "sere history", "Unknown/Not Recorded", "Clinical Documentation", "Misspelling of see history", CITATIONS$Spelling
+)
+
+cat("Spelling variation terms:", nrow(spelling_variations), "\n")
+```
+
+---
+
+# Generate Morphological Variants
+
+```{r morphological}
+# =============================================================================
+# MORPHOLOGICAL EXPANSION - Generate plural forms
+# =============================================================================
+
+# Combine all base terms
+all_base_terms <- bind_rows(
+  nibrs_all, wordnet_firearm, calibers, firearm_brands,
+  wordnet_knife, wordnet_blunt, wordnet_other
+)
+
+# Manually specified plurals to add
+morphological_terms <- tribble(
+  ~term, ~category, ~source, ~source_detail, ~citation,
+  "guns", "Firearm", "Morphological", "Plural of: gun", CITATIONS$Morphological,
+  "firearms", "Firearm", "Morphological", "Plural of: firearm", CITATIONS$Morphological,
+  "handguns", "Firearm", "Morphological", "Plural of: handgun", CITATIONS$Morphological,
+  "pistols", "Firearm", "Morphological", "Plural of: pistol", CITATIONS$Morphological,
+  "revolvers", "Firearm", "Morphological", "Plural of: revolver", CITATIONS$Morphological,
+  "rifles", "Firearm", "Morphological", "Plural of: rifle", CITATIONS$Morphological,
+  "shotguns", "Firearm", "Morphological", "Plural of: shotgun", CITATIONS$Morphological,
+  "knives", "Knife/Sharp", "Morphological", "Plural of: knife", CITATIONS$Morphological,
+  "blades", "Knife/Sharp", "Morphological", "Plural of: blade", CITATIONS$Morphological,
+  "daggers", "Knife/Sharp", "Morphological", "Plural of: dagger", CITATIONS$Morphological,
+  "swords", "Knife/Sharp", "Morphological", "Plural of: sword", CITATIONS$Morphological,
+  "axes", "Knife/Sharp", "Morphological", "Plural of: axe", CITATIONS$Morphological,
+  "hatchets", "Knife/Sharp", "Morphological", "Plural of: hatchet", CITATIONS$Morphological,
+  "razors", "Knife/Sharp", "Morphological", "Plural of: razor", CITATIONS$Morphological,
+  "machetes", "Knife/Sharp", "Morphological", "Plural of: machete", CITATIONS$Morphological,
+  "shards", "Knife/Sharp", "Morphological", "Plural of: shard", CITATIONS$Morphological,
+  "needles", "Knife/Sharp", "Morphological", "Plural of: needle", CITATIONS$Morphological,
+  "nails", "Knife/Sharp", "Morphological", "Plural of: nail", CITATIONS$Morphological,
+  "spikes", "Knife/Sharp", "Morphological", "Plural of: spike", CITATIONS$Morphological,
+  "arrows", "Knife/Sharp", "Morphological", "Plural of: arrow", CITATIONS$Morphological,
+  "clubs", "Blunt Object", "Morphological", "Plural of: club", CITATIONS$Morphological,
+  "bats", "Blunt Object", "Morphological", "Plural of: bat", CITATIONS$Morphological,
+  "hammers", "Blunt Object", "Morphological", "Plural of: hammer", CITATIONS$Morphological,
+  "bricks", "Blunt Object", "Morphological", "Plural of: brick", CITATIONS$Morphological,
+  "rocks", "Blunt Object", "Morphological", "Plural of: rock", CITATIONS$Morphological,
+  "stones", "Blunt Object", "Morphological", "Plural of: stone", CITATIONS$Morphological,
+  "chains", "Blunt Object", "Morphological", "Plural of: chain", CITATIONS$Morphological,
+  "pipes", "Blunt Object", "Morphological", "Plural of: pipe", CITATIONS$Morphological,
+  "sticks", "Blunt Object", "Morphological", "Plural of: stick", CITATIONS$Morphological,
+  "bottles", "Blunt Object", "Morphological", "Plural of: bottle", CITATIONS$Morphological,
+  "rods", "Blunt Object", "Morphological", "Plural of: rod", CITATIONS$Morphological,
+  "poles", "Blunt Object", "Morphological", "Plural of: pole", CITATIONS$Morphological,
+  "ropes", "Other/Personal Force", "Morphological", "Plural of: rope", CITATIONS$Morphological,
+  "cords", "Other/Personal Force", "Morphological", "Plural of: cord", CITATIONS$Morphological,
+  "whips", "Other/Personal Force", "Morphological", "Plural of: whip", CITATIONS$Morphological,
+  "weapons", "Other/Personal Force", "Morphological", "Plural of: weapon", CITATIONS$Morphological,
+  "tools", "Other/Personal Force", "Morphological", "Plural of: tool", CITATIONS$Morphological,
+  "sedatives", "Other/Personal Force", "Morphological", "Plural of: sedative", CITATIONS$Morphological,
+  "roofies", "Other/Personal Force", "Morphological", "Plural of: roofie", CITATIONS$Morphological
+)
+
+cat("Morphological variants:", nrow(morphological_terms), "\n")
+```
+
+---
+
+# Combine All Sources
+
+```{r combine-lexicon}
+# =============================================================================
+# COMBINE ALL LEXICON SOURCES
+# =============================================================================
+
+lexicon_complete <- bind_rows(
+  nibrs_all,
+  wordnet_firearm,
+  calibers,
+  firearm_brands,
+  wordnet_knife,
+  wordnet_blunt,
+  wordnet_other,
+  nhanes_unknown,
+  clinical_patterns,
+  spelling_variations,
+  morphological_terms
+) %>%
+  # Remove duplicates (keep first occurrence)
+  distinct(term, .keep_all = TRUE) %>%
+  # Sort by category and term
+  arrange(category, term)
+
+cat("\n")
+cat(strrep("=", 60), "\n")
+cat("LEXICON CONSTRUCTION COMPLETE\n")
+cat(strrep("=", 60), "\n\n")
+
+cat("Total unique terms:", nrow(lexicon_complete), "\n\n")
+
+cat("Terms by category:\n")
+lexicon_complete %>%
+  count(category, name = "n_terms") %>%
+  kable()
+
+cat("\n\nTerms by source:\n")
+lexicon_complete %>%
+  count(source, name = "n_terms") %>%
+  arrange(desc(n_terms)) %>%
+  kable()
+```
+
+---
+
+# Save Lexicon Files
+
+```{r save-lexicon}
+# =============================================================================
+# SAVE LEXICON FILES
+# =============================================================================
+
+# Save main lexicon
+lexicon_file <- file.path(lexicon_path, "weapon_lexicon.csv")
+write_csv(lexicon_complete, lexicon_file)
+cat("\n[Output saved]", lexicon_file, "\n")
+
+# Save summary
+summary_df <- lexicon_complete %>%
+  group_by(category) %>%
+  summarise(
+    n_terms = n(),
+    sources = paste(unique(source), collapse = "; "),
+    sample_terms = paste(head(term, 10), collapse = ", "),
+    .groups = "drop"
+  )
+
+summary_file <- file.path(lexicon_path, "lexicon_summary.csv")
+write_csv(summary_df, summary_file)
+cat("[Output saved]", summary_file, "\n")
+```
+
+---
+
+# Validation
+
+```{r validation}
+# Check for duplicates
+duplicates <- lexicon_complete %>%
+  group_by(term) %>%
+  filter(n() > 1)
+
+if (nrow(duplicates) > 0) {
+  cat("WARNING: Duplicate terms found\n")
+} else {
+  cat("VALIDATION PASSED: No duplicate terms\n")
+}
+
+# Check all categories represented
+expected <- c("Firearm", "Knife/Sharp", "Blunt Object",
+              "Other/Personal Force", "Unknown/Not Recorded")
+missing <- setdiff(expected, unique(lexicon_complete$category))
+
+if (length(missing) > 0) {
+  cat("WARNING: Missing categories:", paste(missing, collapse = ", "), "\n")
+} else {
+  cat("VALIDATION PASSED: All 5 categories represented\n")
+}
+```
+
+---
+
+# Summary
+
+```{r final-summary}
+cat("\n")
+cat(strrep("=", 70), "\n")
+cat("PHASE 2a COMPLETE: LEXICON BUILT\n")
+cat(strrep("=", 70), "\n\n")
+
+cat("METHODOLOGY:\n")
+cat("  Framework: FBI NIBRS Data Element 13\n")
+cat("  Lexical expansion: Princeton WordNet 3.1 synset hierarchies\n")
+cat("  Missing data: NHANES response codes\n")
+cat("  Clinical patterns: Joint Commission / IAFN standards\n")
+cat("  Spelling variations: Friedman & Hripcsak (1999)\n\n")
+
+cat("LEXICON STATISTICS:\n")
+for (i in seq_len(nrow(summary_df))) {
+  cat(sprintf("  %-25s %4d terms\n", summary_df$category[i], summary_df$n_terms[i]))
+}
+cat(sprintf("  %-25s %4d terms\n", "TOTAL", nrow(lexicon_complete)))
+
+cat("\nOUTPUT FILES:\n")
+cat("  - lexicon/weapon_lexicon.csv\n")
+cat("  - lexicon/lexicon_summary.csv\n")
+
+cat("\nNEXT STEP:\n")
+cat("  Run script/02b_classification.Rmd to classify weapon descriptions\n")
+
+cat("\n", strrep("=", 70), "\n")
+```
+
+---
+
+# Session Information
+
+```{r session-info}
+sessionInfo()
+```

@@ -1,0 +1,545 @@
+---
+title: "Phase 2b: Weapon Classification"
+subtitle: "Classification Using Documented Lexicon"
+author: "Mario Morales"
+date: "`r Sys.Date()`"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 3
+    number_sections: true
+    code_folding: show
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  message = FALSE,
+  warning = FALSE
+)
+```
+
+# Overview
+
+**Purpose:** Classify weapon descriptions using the documented lexicon built in
+Phase 2a.
+
+**Methodology:**
+
+1. Load the authoritative lexicon (built from NIBRS, NCVS, literature)
+2. Apply lemmatization to normalize text
+3. Use fuzzy matching to handle spelling variations
+4. Classify each description based on lexicon matches
+5. Report coverage and prevalence
+
+**Key Principle:** Classification is based entirely on the documented lexicon.
+Any unmatched descriptions are flagged for review, not automatically classified.
+
+---
+
+# Setup
+
+## Load Packages
+
+```{r load-packages}
+required_packages <- c(
+  "here",         # Portable file paths
+
+  "tidyverse",
+  "textstem",     # Lemmatization
+  "stringdist",   # Fuzzy matching
+  "knitr"
+)
+
+for (pkg in required_packages) {
+  if (!requireNamespace(pkg, quietly = TRUE)) {
+    install.packages(pkg)
+  }
+  library(pkg, character.only = TRUE)
+}
+```
+
+## Define Paths
+
+```{r define-paths}
+# Define paths using here() for portability
+lexicon_path <- here("lexicon")
+processed_data_path <- here("data", "processed")
+output_path <- here("output")
+
+cat("Project root:", here(), "\n")
+```
+
+---
+
+# Load Data and Lexicon
+
+## Load Lexicon
+
+```{r load-lexicon}
+lexicon_file <- file.path(lexicon_path, "weapon_lexicon.csv")
+
+if (!file.exists(lexicon_file)) {
+  stop("ERROR: Lexicon file not found. Run Phase 2a (02a_build_lexicon.Rmd) first.")
+}
+
+lexicon <- read_csv(lexicon_file, show_col_types = FALSE)
+
+cat("Lexicon loaded.\n")
+cat("Total terms:", nrow(lexicon), "\n")
+cat("\nTerms per category:\n")
+lexicon %>%
+  count(category) %>%
+  print()
+```
+
+## Load Dataset
+
+```{r load-data}
+data_file <- file.path(processed_data_path, "forensic_weapon_sexual.csv")
+
+if (!file.exists(data_file)) {
+  stop("ERROR: Data file not found. Run Phase 1 first.")
+}
+
+weapon_data <- read_csv(data_file, show_col_types = FALSE)
+
+cat("\nDataset loaded.\n")
+cat("Unique descriptions:", nrow(weapon_data), "\n")
+cat("Total cases:", sum(weapon_data$frequency), "\n")
+```
+
+---
+
+# Classification Functions
+
+## Text Preprocessing
+
+```{r preprocessing}
+# Function to preprocess text for matching
+# Designed to handle clinical documentation artifacts (quotes, special chars)
+preprocess_text <- function(text) {
+  if (is.na(text) || text == "") return("")
+
+
+  # Convert to lowercase first
+  text <- tolower(text)
+
+
+  # Remove all types of quotation marks using Unicode code points
+
+  # Standard quotes: " (U+0022), ' (U+0027)
+  # Curly quotes: " (U+201C), " (U+201D), ' (U+2018), ' (U+2019)
+  # Other quotes: « (U+00AB), » (U+00BB), „ (U+201E), ‟ (U+201F)
+  quote_pattern <- "[\"\'\u201C\u201D\u2018\u2019\u00AB\u00BB\u201E\u201F]"
+  text <- str_remove_all(text, quote_pattern)
+
+  # Remove other special characters but keep spaces, letters, numbers
+  # and apostrophes within contractions (don't, can't, etc.)
+  text <- str_replace_all(text, "[^a-z0-9\\s']", " ")
+
+  # Collapse multiple spaces
+  text <- str_squish(text)
+
+  return(text)
+}
+
+# Function to lemmatize text
+lemmatize_text <- function(text) {
+  if (text == "") return("")
+
+  words <- unlist(str_split(text, "\\s+"))
+  lemmas <- lemmatize_words(words)
+  return(paste(lemmas, collapse = " "))
+}
+```
+
+## Lexicon-Based Classification
+
+```{r classification-function}
+# Create lookup structures from lexicon for efficient matching
+lexicon_by_category <- lexicon %>%
+  group_by(category) %>%
+  summarise(terms = list(term), .groups = "drop")
+
+# Function to find all matching categories for a description
+find_matching_categories <- function(description, lexicon_df) {
+  if (is.na(description) || description == "") {
+    return(tibble(category = character(), matched_term = character()))
+  }
+
+  # Preprocess the description
+  text_clean <- preprocess_text(description)
+  text_lemma <- lemmatize_text(text_clean)
+
+  matches <- tibble(category = character(), matched_term = character())
+
+  # Check each lexicon term
+  for (i in seq_len(nrow(lexicon_df))) {
+    term <- lexicon_df$term[i]
+    category <- lexicon_df$category[i]
+
+    # Create pattern with word boundaries
+    # Handle multi-word terms
+    pattern <- paste0("\\b", str_replace_all(term, " ", "\\\\s+"), "\\b")
+
+    # Check both original and lemmatized text
+    if (str_detect(text_clean, pattern) || str_detect(text_lemma, pattern)) {
+      matches <- bind_rows(matches, tibble(category = category, matched_term = term))
+    }
+  }
+
+  return(matches)
+}
+
+# Function to apply category precedence (NIBRS hierarchy)
+# Firearm > Knife/Sharp > Blunt Object > Other/Personal Force > Unknown
+apply_precedence <- function(categories) {
+  if (length(categories) == 0) return("Unknown/Not Recorded")
+
+  precedence <- c("Firearm", "Knife/Sharp", "Blunt Object", "Other/Personal Force")
+
+  for (cat in precedence) {
+    if (cat %in% categories) return(cat)
+  }
+
+  return("Unknown/Not Recorded")
+}
+```
+
+## Fuzzy Matching for Spelling Variations
+
+```{r fuzzy-matching}
+# Function to find closest lexicon match using edit distance
+# Only used when exact matching fails
+find_fuzzy_match <- function(word, lexicon_terms, max_distance = 2) {
+  if (nchar(word) < 4) return(NA)  # Don't fuzzy match very short words
+
+  # Calculate distances to all terms
+  distances <- stringdist(word, lexicon_terms, method = "lv")
+
+  # Find minimum distance
+  min_dist <- min(distances)
+
+  if (min_dist <= max_distance) {
+    # Return the matching term
+    return(lexicon_terms[which.min(distances)])
+  }
+
+  return(NA)
+}
+
+# Function to find fuzzy matches in a description
+find_fuzzy_categories <- function(description, lexicon_df) {
+  if (is.na(description) || description == "") {
+    return(tibble(category = character(), matched_term = character(),
+                  original_word = character()))
+  }
+
+  text_clean <- preprocess_text(description)
+  words <- unlist(str_split(text_clean, "\\s+"))
+
+  matches <- tibble(category = character(), matched_term = character(),
+                    original_word = character())
+
+  lexicon_terms <- lexicon_df$term
+
+  for (word in words) {
+    if (nchar(word) >= 4) {  # Only check longer words
+      fuzzy_match <- find_fuzzy_match(word, lexicon_terms, max_distance = 1)
+      if (!is.na(fuzzy_match)) {
+        category <- lexicon_df$category[lexicon_df$term == fuzzy_match][1]
+        matches <- bind_rows(matches,
+                            tibble(category = category,
+                                   matched_term = fuzzy_match,
+                                   original_word = word))
+      }
+    }
+  }
+
+  return(matches)
+}
+```
+
+---
+
+# Apply Classification
+
+## Classify All Descriptions
+
+```{r classify-all}
+cat("Classifying descriptions...\n")
+
+# Classify each description
+classification_results <- weapon_data %>%
+  rowwise() %>%
+  mutate(
+    # Find exact matches
+    exact_matches = list(find_matching_categories(weapon_description, lexicon)),
+
+    # Get categories from exact matches
+    matched_categories = list(unique(exact_matches$category)),
+    matched_terms = list(exact_matches$matched_term),
+
+    # Apply precedence to get single category
+    weapon_category = apply_precedence(matched_categories),
+
+    # Record if any match was found
+    has_match = length(matched_categories) > 0
+  ) %>%
+  ungroup()
+
+cat("Classification complete.\n")
+```
+
+## Apply Fuzzy Matching for Unmatched
+
+```{r fuzzy-classify}
+# Get unmatched descriptions
+unmatched_idx <- which(!classification_results$has_match)
+n_unmatched <- length(unmatched_idx)
+
+cat("Descriptions without exact match:", n_unmatched, "\n")
+cat("Applying fuzzy matching...\n")
+
+# Apply fuzzy matching to unmatched descriptions
+if (n_unmatched > 0) {
+  for (i in unmatched_idx) {
+    desc <- classification_results$weapon_description[i]
+    fuzzy_matches <- find_fuzzy_categories(desc, lexicon)
+
+    if (nrow(fuzzy_matches) > 0) {
+      classification_results$matched_categories[i] <- list(unique(fuzzy_matches$category))
+      classification_results$matched_terms[i] <- list(fuzzy_matches$matched_term)
+      classification_results$weapon_category[i] <- apply_precedence(unique(fuzzy_matches$category))
+      classification_results$has_match[i] <- TRUE
+    }
+  }
+}
+
+# Count final unmatched
+n_final_unmatched <- sum(!classification_results$has_match)
+cat("Descriptions still unmatched after fuzzy matching:", n_final_unmatched, "\n")
+```
+
+---
+
+# Handle Unmatched Descriptions
+
+## Check for "None" and "Unknown" Patterns
+
+Descriptions that don't match weapon terms may indicate "no weapon" or "unknown".
+
+```{r handle-special-cases}
+# Patterns for "no weapon" or explicit unknown
+none_patterns <- c("^none$", "^no$", "^n/?a$", "^negative$", "no weapon",
+                   "none used", "none stated", "denied")
+unknown_patterns <- c("unknown", "don't know", "dont know", "unsure",
+                      "can't remember", "not sure", "unclear", "refused",
+                      "see history", "see note", "see above", "see narrative")
+
+# Update unmatched descriptions
+for (i in seq_len(nrow(classification_results))) {
+  if (!classification_results$has_match[i]) {
+    text <- tolower(classification_results$weapon_description[i])
+
+    # Check for none/negative patterns
+    is_none <- any(sapply(none_patterns, function(p) str_detect(text, p)))
+    is_unknown <- any(sapply(unknown_patterns, function(p) str_detect(text, p)))
+
+    if (is_none || is_unknown || is.na(text) || text == "") {
+      classification_results$weapon_category[i] <- "Unknown/Not Recorded"
+    }
+  }
+}
+
+# Final count
+final_unknown <- sum(classification_results$weapon_category == "Unknown/Not Recorded")
+cat("\nDescriptions classified as Unknown/Not Recorded:", final_unknown, "\n")
+```
+
+## Create Review Queue
+
+Descriptions that didn't match any lexicon term and aren't clearly "none/unknown"
+require manual review.
+
+```{r review-queue}
+# Identify descriptions needing review
+review_queue <- classification_results %>%
+  filter(!has_match) %>%
+  filter(weapon_category == "Unknown/Not Recorded") %>%
+  select(weapon_description, frequency, weapon_category)
+
+# Check which might contain weapons
+review_queue <- review_queue %>%
+  mutate(
+    text_lower = tolower(weapon_description),
+    might_be_weapon = !str_detect(text_lower,
+      paste(c(none_patterns, unknown_patterns), collapse = "|"))
+  )
+
+n_review <- sum(review_queue$might_be_weapon)
+cases_review <- sum(review_queue$frequency[review_queue$might_be_weapon])
+
+cat("\nDescriptions potentially containing weapons but not matched:", n_review, "\n")
+cat("Cases represented:", cases_review, "\n")
+
+# Save review queue
+review_file <- file.path(output_path, "classification_review_queue.csv")
+write_csv(review_queue %>% filter(might_be_weapon), review_file)
+cat("[Output saved] classification_review_queue.csv\n")
+```
+
+---
+
+# Prevalence Table
+
+## Calculate Prevalence
+
+```{r prevalence}
+total_cases <- sum(weapon_data$frequency)
+
+prevalence <- classification_results %>%
+  group_by(weapon_category) %>%
+  summarise(
+    n_descriptions = n(),
+    n_cases = sum(frequency),
+    .groups = "drop"
+  ) %>%
+  mutate(
+    percent = round(n_cases / total_cases * 100, 2)
+  ) %>%
+  arrange(desc(n_cases))
+
+# Display prevalence table
+cat("\n")
+cat(strrep("=", 50), "\n")
+cat("WEAPON PREVALENCE TABLE\n")
+cat(strrep("=", 50), "\n")
+cat("Total cases: N =", format(total_cases, big.mark = ","), "\n\n")
+
+kable(
+  prevalence %>% select(weapon_category, n_cases, percent),
+  col.names = c("Weapon Category", "n", "%"),
+  align = c("l", "r", "r"),
+  caption = "Weapon Type Prevalence"
+)
+```
+
+## Save Outputs
+
+```{r save-outputs}
+# Save prevalence table
+prevalence_file <- file.path(output_path, "weapon_prevalence.csv")
+write_csv(prevalence, prevalence_file)
+cat("\n[Output saved] weapon_prevalence.csv\n")
+
+# Save full classified dataset
+classified_file <- file.path(output_path, "weapon_classified.csv")
+classification_results %>%
+  select(weapon_description, frequency, weapon_category, has_match) %>%
+  write_csv(classified_file)
+cat("[Output saved] weapon_classified.csv\n")
+
+# Save lookup table (description -> category mapping)
+lookup_file <- file.path(output_path, "weapon_lookup_table.csv")
+classification_results %>%
+  select(weapon_description, weapon_category, frequency) %>%
+  arrange(weapon_category, desc(frequency)) %>%
+  write_csv(lookup_file)
+cat("[Output saved] weapon_lookup_table.csv\n")
+```
+
+---
+
+# Validation
+
+## Classification Coverage
+
+```{r coverage-stats}
+# Calculate coverage statistics
+n_matched <- sum(classification_results$has_match)
+n_total <- nrow(classification_results)
+desc_coverage <- round(n_matched / n_total * 100, 1)
+
+cases_matched <- sum(classification_results$frequency[classification_results$has_match])
+case_coverage <- round(cases_matched / total_cases * 100, 1)
+
+cat("--- CLASSIFICATION COVERAGE ---\n")
+cat("Descriptions with lexicon match:", n_matched, "of", n_total,
+    "(", desc_coverage, "%)\n")
+cat("Cases covered by lexicon:", cases_matched, "of", total_cases,
+    "(", case_coverage, "%)\n")
+```
+
+## Stratified Validation Sample
+
+```{r validation-sample}
+set.seed(42)
+
+# Create stratified sample for manual validation
+validation_sample <- classification_results %>%
+  group_by(weapon_category) %>%
+  mutate(random_order = sample(row_number())) %>%
+  arrange(random_order, .by_group = TRUE) %>%
+  slice_head(n = 10) %>%
+  ungroup() %>%
+  select(weapon_description, weapon_category, frequency) %>%
+  arrange(weapon_category)
+
+cat("\nValidation sample created:", nrow(validation_sample), "descriptions\n")
+
+# Save validation sample
+validation_file <- file.path(output_path, "validation_sample.csv")
+write_csv(validation_sample, validation_file)
+cat("[Output saved] validation_sample.csv\n")
+
+# Display sample
+kable(validation_sample, caption = "Stratified Validation Sample (10 per category)")
+```
+
+---
+
+# Summary
+
+```{r summary}
+cat(strrep("=", 60), "\n")
+cat("PHASE 2b COMPLETE: CLASSIFICATION\n")
+cat(strrep("=", 60), "\n\n")
+
+cat("METHODOLOGY:\n")
+cat("  Lexicon source: NIBRS, NCVS, peer-reviewed literature\n")
+cat("  Matching: Exact + Lemmatization + Fuzzy (edit distance ≤ 1)\n")
+cat("  Precedence: Firearm > Knife > Blunt > Other/Personal > Unknown\n\n")
+
+cat("CLASSIFICATION RESULTS:\n")
+for (i in seq_len(nrow(prevalence))) {
+  cat(sprintf("  %-25s %5d cases (%5.2f%%)\n",
+              prevalence$weapon_category[i],
+              prevalence$n_cases[i],
+              prevalence$percent[i]))
+}
+
+cat("\nCOVERAGE:\n")
+cat("  Descriptions matched by lexicon:", desc_coverage, "%\n")
+cat("  Cases covered by lexicon:", case_coverage, "%\n")
+cat("  Descriptions flagged for review:", n_review, "\n")
+
+cat("\nOUTPUT FILES:\n")
+cat("  - weapon_prevalence.csv\n")
+cat("  - weapon_classified.csv\n")
+cat("  - weapon_lookup_table.csv\n")
+cat("  - validation_sample.csv\n")
+cat("  - classification_review_queue.csv\n")
+
+cat("\n", strrep("=", 60), "\n")
+```
+
+---
+
+# Session Information
+
+```{r session-info}
+sessionInfo()
+```

@@ -1,0 +1,806 @@
+---
+title: "Phase 2d: Wallace Requirements Implementation"
+subtitle: "Standardization, Context, and Unknown Decomposition"
+author: "Mario Morales"
+date: "`r Sys.Date()`"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 3
+    number_sections: true
+    code_folding: show
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  message = FALSE,
+  warning = FALSE
+)
+```
+
+# Overview
+
+**Purpose:** Implement enhanced classification requirements based on
+rigorous epidemiological standards (see `docs/methodological_standards.md`).
+
+**Requirements Addressed:**
+
+1. **(1) Standardized Classification Framework** - Map lexicon to NIBRS codes;
+   create validation sample for inter-rater reliability assessment
+
+2. **(3) Circumstantial Context** - Extract weapon use context from descriptions
+   (used, threatened, present but not used)
+
+3. **(4) Unknown Category Decomposition** - Reclassify Unknown/Not Recorded into
+   meaningful subcategories (True Unknown, None/Denied, Documentation Artifact,
+   Potential Weapon)
+
+**Output:** Enhanced prevalence tables with NIBRS codes, context distribution,
+and decomposed Unknown category.
+
+---
+
+# Setup
+
+## Load Packages
+
+```{r load-packages}
+required_packages <- c(
+  "here",         # Portable file paths
+  "tidyverse",
+  "textstem",
+  "stringdist",
+  "knitr"
+)
+
+for (pkg in required_packages) {
+  if (!requireNamespace(pkg, quietly = TRUE)) {
+    install.packages(pkg)
+  }
+  library(pkg, character.only = TRUE)
+}
+```
+
+## Define Paths
+
+```{r define-paths}
+# Define paths using here() for portability
+lexicon_path <- here("lexicon")
+processed_data_path <- here("data", "processed")
+output_path <- here("output")
+docs_path <- here("docs")
+
+dir.create(docs_path, showWarnings = FALSE, recursive = TRUE)
+
+cat("Project root:", here(), "\n")
+```
+
+## Load Data
+
+```{r load-data}
+# Load expanded lexicon
+lexicon <- read_csv(
+  file.path(lexicon_path, "weapon_lexicon_expanded.csv"),
+  show_col_types = FALSE
+)
+
+# Load classified data (expanded)
+classified_data <- read_csv(
+  file.path(output_path, "weapon_classified_expanded.csv"),
+  show_col_types = FALSE
+)
+
+# Load original data
+weapon_data <- read_csv(
+  file.path(processed_data_path, "forensic_weapon_sexual.csv"),
+  show_col_types = FALSE
+)
+
+cat("Data loaded.\n")
+cat("Lexicon terms:", nrow(lexicon), "\n")
+cat("Classified descriptions:", nrow(classified_data), "\n")
+cat("Total cases:", sum(classified_data$frequency), "\n")
+```
+
+---
+
+# Requirement 1: Standardized Classification Framework
+
+## NIBRS Code Mapping
+
+FBI NIBRS Data Element 13 provides the official weapon/force classification codes.
+We map each lexicon category to its corresponding NIBRS codes.
+
+```{r nibrs-mapping}
+# Define NIBRS Data Element 13 mapping
+nibrs_codes <- tibble(
+  weapon_category = c(
+    "Firearm",
+    "Firearm",
+    "Firearm",
+    "Firearm",
+    "Firearm",
+    "Knife/Sharp",
+    "Blunt Object",
+    "Other/Personal Force",
+    "Other/Personal Force",
+    "Other/Personal Force",
+    "Other/Personal Force",
+    "Other/Personal Force",
+    "Other/Personal Force",
+    "Unknown/Not Recorded"
+  ),
+  nibrs_code = c(
+    "11", "12", "13", "14", "15",
+    "20",
+    "30",
+    "35", "40", "50", "60", "65", "70",
+    "90"
+  ),
+  nibrs_description = c(
+    "Firearm (type not stated)",
+    "Handgun",
+    "Rifle",
+    "Shotgun",
+    "Other Firearm",
+    "Knife/Cutting Instrument",
+    "Blunt Object",
+    "Motor Vehicle",
+    "Personal Weapons (hands, fists, feet)",
+    "Poison",
+    "Explosives",
+    "Fire/Incendiary",
+    "Drugs/Narcotics/Sleeping Pills",
+    "Unknown"
+  )
+)
+
+# Create summary by category with NIBRS codes
+nibrs_category_map <- nibrs_codes %>%
+  group_by(weapon_category) %>%
+  summarise(
+    nibrs_codes = paste(unique(nibrs_code), collapse = ", "),
+    nibrs_descriptions = paste(unique(nibrs_description), collapse = "; "),
+    .groups = "drop"
+  )
+
+cat("NIBRS Code Mapping:\n\n")
+kable(nibrs_category_map,
+      col.names = c("Category", "NIBRS Codes", "NIBRS Descriptions"),
+      caption = "FBI NIBRS Data Element 13 Mapping")
+```
+
+## Enhanced Lexicon with NIBRS Codes
+
+```{r enhance-lexicon}
+# Add primary NIBRS code to lexicon based on category
+lexicon_nibrs <- lexicon %>%
+  left_join(
+    nibrs_category_map %>% select(weapon_category = weapon_category, nibrs_codes),
+    by = c("category" = "weapon_category")
+  )
+
+# Save enhanced lexicon
+enhanced_lexicon_file <- file.path(lexicon_path, "weapon_lexicon_nibrs.csv")
+write_csv(lexicon_nibrs, enhanced_lexicon_file)
+cat("\n[Output saved] weapon_lexicon_nibrs.csv\n")
+
+# Show sample
+cat("\nEnhanced lexicon sample:\n")
+lexicon_nibrs %>%
+  group_by(category) %>%
+  slice_head(n = 2) %>%
+  select(term, category, nibrs_codes, source) %>%
+  kable()
+```
+
+## Validation Sample for Inter-Rater Reliability
+
+Per Wallace's requirement: "What is the inter-rater reliability for ambiguous cases?"
+
+Create a stratified validation sample with classification for independent review.
+
+```{r validation-sample}
+set.seed(42)
+
+# Create validation sample - 20 per category for adequate reliability testing
+# First, shuffle within groups, then take up to 20 per category
+validation_irr <- classified_data %>%
+  group_by(weapon_category) %>%
+  mutate(rand_order = sample(row_number())) %>%
+  arrange(rand_order, .by_group = TRUE) %>%
+  slice_head(n = 20) %>%
+  ungroup() %>%
+  mutate(
+    # Add columns for independent rater
+    rater2_category = NA_character_,
+    rater2_confidence = NA_character_,  # High/Medium/Low
+    agreement = NA_character_,
+    notes = NA_character_
+  ) %>%
+  select(
+    id = frequency,  # Use as pseudo-ID
+    weapon_description,
+    rater1_category = weapon_category,
+    rater2_category,
+    rater2_confidence,
+    agreement,
+    notes
+  ) %>%
+  # Randomize order to blind rater to expected distribution
+  mutate(final_rand = sample(row_number())) %>%
+  arrange(final_rand) %>%
+  select(-final_rand)
+
+# Save validation sample
+validation_irr_file <- file.path(output_path, "validation_interrater.csv")
+write_csv(validation_irr, validation_irr_file)
+
+cat("\nInter-rater reliability validation sample created.\n")
+cat("Total cases for review:", nrow(validation_irr), "\n")
+cat("[Output saved] validation_interrater.csv\n")
+
+cat("\nInstructions for second rater:\n")
+cat("1. Classify each description independently into one of 5 categories\n")
+cat("2. Rate confidence (High/Medium/Low) for each classification\n")
+cat("3. After completion, calculate Cohen's Kappa for agreement\n")
+```
+
+## NIBRS-Aligned Prevalence Table
+
+```{r nibrs-prevalence}
+total_cases <- sum(classified_data$frequency)
+
+prevalence_nibrs <- classified_data %>%
+  group_by(weapon_category) %>%
+  summarise(
+    n_cases = sum(frequency),
+    .groups = "drop"
+  ) %>%
+  left_join(nibrs_category_map, by = "weapon_category") %>%
+  mutate(
+    percent = round(n_cases / total_cases * 100, 2)
+  ) %>%
+  select(weapon_category, nibrs_codes, n_cases, percent) %>%
+  arrange(desc(n_cases))
+
+cat("\n")
+cat(strrep("=", 60), "\n")
+cat("NIBRS-ALIGNED PREVALENCE TABLE\n")
+cat(strrep("=", 60), "\n")
+cat("Total cases: N =", format(total_cases, big.mark = ","), "\n\n")
+
+kable(
+  prevalence_nibrs,
+  col.names = c("Weapon Category", "NIBRS Codes", "n", "%"),
+  align = c("l", "l", "r", "r"),
+  caption = "Weapon Prevalence with FBI NIBRS Data Element 13 Codes"
+)
+```
+
+---
+
+# Requirement 3: Circumstantial Context
+
+## Define Context Patterns
+
+Extract weapon use context from free-text descriptions:
+- **Used**: Weapon was discharged/used to inflict harm
+- **Threatened**: Weapon was shown, pointed, or verbally threatened
+- **Present**: Weapon was present but not actively used or threatened
+- **Not Applicable**: No weapon or unknown
+
+```{r context-patterns}
+# Patterns indicating weapon was USED (discharged, inflicted harm)
+used_patterns <- c(
+  "shot me", "shot at", "stabbed", "cut me", "hit me with",
+  "beat me with", "struck", "slashed", "choked me with",
+  "strangled me with", "burned me", "used it on",
+  "pistol.?whip", "he cut", "she cut", "they cut",
+  "i have a mark", "i got cut", "he hit", "she hit"
+)
+
+# Patterns indicating weapon was THREATENED (shown, pointed, verbal threat)
+threatened_patterns <- c(
+  "threatened", "pointed", "showed me", "shown",
+  "held it", "waved", "aimed", "put .* to my",
+  "said he had", "said he would", "told me he",
+  "making known", "let me know", "scared me",
+  "pointed at me", "showed it", "flashed",
+  "threatened to use", "threatened to shoot",
+  "threatened to kill", "threatened to stab",
+  "if i", "or else", "or he would"
+)
+
+# Patterns indicating weapon was PRESENT but not actively used/threatened
+present_patterns <- c(
+  "had one", "had a", "has one", "has a",
+  "on the bed", "on the table", "nearby",
+  "in the room", "in his", "in her", "in the car",
+  "i saw", "i seen", "saw it", "seen it",
+  "was there", "were there", "laying",
+  "didn't use", "didn't like use", "not use",
+  "but not towards", "just there", "present",
+  "not used but present", "he always has"
+)
+
+# Function to classify context
+classify_context <- function(description) {
+  if (is.na(description) || description == "") {
+    return("Not Applicable")
+  }
+
+  text <- tolower(description)
+
+  # Check patterns in order of severity
+  if (any(sapply(used_patterns, function(p) str_detect(text, p)))) {
+    return("Used")
+  }
+
+  if (any(sapply(threatened_patterns, function(p) str_detect(text, p)))) {
+    return("Threatened")
+  }
+
+  if (any(sapply(present_patterns, function(p) str_detect(text, p)))) {
+    return("Present")
+  }
+
+  # Default: if weapon category is not Unknown, assume implicit use
+  return("Implicit/Unspecified")
+}
+```
+
+## Apply Context Classification
+
+```{r apply-context}
+# Apply context classification to all descriptions
+classified_context <- classified_data %>%
+  rowwise() %>%
+  mutate(
+    weapon_context = classify_context(weapon_description)
+  ) %>%
+  ungroup()
+
+# For Unknown/Not Recorded category, context should be "Not Applicable"
+classified_context <- classified_context %>%
+  mutate(
+    weapon_context = if_else(
+      weapon_category == "Unknown/Not Recorded",
+      "Not Applicable",
+      weapon_context
+    )
+  )
+
+cat("Context classification complete.\n\n")
+```
+
+## Context Distribution by Weapon Category
+
+```{r context-distribution}
+context_by_category <- classified_context %>%
+  filter(weapon_category != "Unknown/Not Recorded") %>%
+  group_by(weapon_category, weapon_context) %>%
+  summarise(
+    n_cases = sum(frequency),
+    .groups = "drop"
+  ) %>%
+  group_by(weapon_category) %>%
+  mutate(
+    percent = round(n_cases / sum(n_cases) * 100, 1)
+  ) %>%
+  ungroup()
+
+cat(strrep("=", 60), "\n")
+cat("WEAPON USE CONTEXT BY CATEGORY\n")
+cat(strrep("=", 60), "\n\n")
+
+# Wide format for display
+context_wide <- context_by_category %>%
+  select(weapon_category, weapon_context, n_cases) %>%
+  pivot_wider(
+    names_from = weapon_context,
+    values_from = n_cases,
+    values_fill = 0
+  )
+
+kable(context_wide, caption = "Weapon Use Context Distribution (n cases)")
+```
+
+## Context Summary Statistics
+
+```{r context-summary}
+# Overall context distribution (excluding Unknown)
+context_overall <- classified_context %>%
+  filter(weapon_category != "Unknown/Not Recorded") %>%
+  group_by(weapon_context) %>%
+  summarise(
+    n_cases = sum(frequency),
+    .groups = "drop"
+  ) %>%
+  mutate(
+    percent = round(n_cases / sum(n_cases) * 100, 2)
+  ) %>%
+  arrange(desc(n_cases))
+
+cat("\nOverall Context Distribution (Known Weapons Only):\n\n")
+kable(
+  context_overall,
+  col.names = c("Context", "n", "%"),
+  caption = "How Weapons Were Used in Sexual Assault Cases"
+)
+
+# Save context-enhanced data
+context_file <- file.path(output_path, "weapon_classified_context.csv")
+classified_context %>%
+  select(weapon_description, frequency, weapon_category, weapon_context) %>%
+  write_csv(context_file)
+cat("\n[Output saved] weapon_classified_context.csv\n")
+```
+
+---
+
+# Requirement 4: Unknown Category Decomposition
+
+## Define Unknown Subcategories
+
+Per Wallace: "Decompose Unknown into meaningful subcategories."
+
+```{r unknown-subcategories}
+# Subcategory definitions:
+# 1. TRUE UNKNOWN - Patient genuinely doesn't know
+# 2. NONE/DENIED - Patient explicitly denies weapon presence
+# 3. DOCUMENTATION ARTIFACT - Cross-references, clinical notation issues
+# 4. POTENTIAL WEAPON - Description suggests weapon but type unclear
+
+# Patterns for each subcategory
+true_unknown_patterns <- c(
+  "unknown", "don't know", "dont know", "doesn't know",
+  "i don't know", "idk", "unsure", "not sure", "uncertain",
+  "can't remember", "cant remember", "don't remember",
+  "i don't recall", "not that i recall", "not that i know",
+  "possibly", "maybe", "might have", "i think",
+  "couldn't see", "didn't see", "i didn't see",
+  "not that i could see", "not that i'm aware"
+)
+
+none_denied_patterns <- c(
+  "^none$", "^no$", "^n/?a$", "none stated", "none used",
+  "no weapon", "denied", "negative", "declined",
+  "did not", "didn't", "wasn't", "weren't",
+  "nothing", "not applicable"
+)
+
+documentation_artifact_patterns <- c(
+  "see history", "see note", "see above", "see narrative",
+  "see assessment", "see hx", "refer to", "per ",
+  "rn clarified", "patient reports", "pt states",
+  "documented", "as noted", "previously"
+)
+
+potential_weapon_patterns <- c(
+  "something", "a thing", "the thing", "object",
+  "metal", "shiny", "weapon", "it", "one",
+  "showed", "had", "used", "hit me with",
+  "pointed", "threatened"
+)
+
+# Function to decompose Unknown category
+decompose_unknown <- function(description, current_category) {
+  # Only process Unknown/Not Recorded
+
+if (current_category != "Unknown/Not Recorded") {
+    return(NA_character_)
+  }
+
+  if (is.na(description) || description == "") {
+    return("True Unknown")
+  }
+
+  text <- tolower(description)
+  # Remove quotes for cleaner matching
+  text <- str_remove_all(text, '[\"\']')
+
+  # Check patterns in order of specificity
+
+  # 1. Documentation artifact (highest priority - these aren't patient responses)
+  if (any(sapply(documentation_artifact_patterns, function(p) str_detect(text, p)))) {
+    return("Documentation Artifact")
+  }
+
+  # 2. None/Denied (explicit negation)
+  if (any(sapply(none_denied_patterns, function(p) str_detect(text, p)))) {
+    return("None/Denied")
+  }
+
+  # 3. True Unknown (patient doesn't know)
+  if (any(sapply(true_unknown_patterns, function(p) str_detect(text, p)))) {
+    return("True Unknown")
+  }
+
+  # 4. Check for potential weapon indicators
+  if (any(sapply(potential_weapon_patterns, function(p) str_detect(text, p)))) {
+    return("Potential Weapon")
+  }
+
+  # Default to True Unknown
+  return("True Unknown")
+}
+```
+
+## Apply Unknown Decomposition
+
+```{r apply-decomposition}
+# Apply decomposition to Unknown category
+classified_decomposed <- classified_context %>%
+  rowwise() %>%
+  mutate(
+    unknown_subcategory = decompose_unknown(weapon_description, weapon_category)
+  ) %>%
+  ungroup()
+
+cat("Unknown decomposition complete.\n\n")
+```
+
+## Unknown Subcategory Distribution
+
+```{r unknown-distribution}
+# Filter to Unknown category only
+unknown_decomposed <- classified_decomposed %>%
+  filter(weapon_category == "Unknown/Not Recorded") %>%
+  group_by(unknown_subcategory) %>%
+  summarise(
+    n_descriptions = n(),
+    n_cases = sum(frequency),
+    .groups = "drop"
+  ) %>%
+  mutate(
+    percent_of_unknown = round(n_cases / sum(n_cases) * 100, 2),
+    percent_of_total = round(n_cases / total_cases * 100, 2)
+  ) %>%
+  arrange(desc(n_cases))
+
+cat(strrep("=", 60), "\n")
+cat("UNKNOWN CATEGORY DECOMPOSITION\n")
+cat(strrep("=", 60), "\n\n")
+
+total_unknown <- sum(unknown_decomposed$n_cases)
+cat("Total Unknown/Not Recorded cases:", total_unknown, "\n")
+cat("Percent of all cases:", round(total_unknown / total_cases * 100, 2), "%\n\n")
+
+kable(
+  unknown_decomposed,
+  col.names = c("Subcategory", "Descriptions", "Cases", "% of Unknown", "% of Total"),
+  caption = "Decomposition of Unknown/Not Recorded Category"
+)
+```
+
+## Interpretation of Decomposition
+
+```{r interpret-decomposition}
+cat("\n--- INTERPRETATION ---\n\n")
+
+# Calculate key metrics
+true_unknown_pct <- unknown_decomposed %>%
+  filter(unknown_subcategory == "True Unknown") %>%
+  pull(percent_of_total) %>%
+  sum()
+
+none_denied_pct <- unknown_decomposed %>%
+  filter(unknown_subcategory == "None/Denied") %>%
+  pull(percent_of_total) %>%
+  sum()
+
+doc_artifact_pct <- unknown_decomposed %>%
+  filter(unknown_subcategory == "Documentation Artifact") %>%
+  pull(percent_of_total) %>%
+  sum()
+
+potential_weapon_pct <- unknown_decomposed %>%
+  filter(unknown_subcategory == "Potential Weapon") %>%
+  pull(percent_of_total) %>%
+  sum()
+
+cat("Of the", round(total_unknown / total_cases * 100, 1), "% Unknown/Not Recorded:\n\n")
+
+cat("  True Unknown:", true_unknown_pct, "%\n")
+cat("    -> Patient genuinely doesn't know if weapon was present\n\n")
+
+cat("  None/Denied:", none_denied_pct, "%\n")
+cat("    -> Patient explicitly stated no weapon was present/used\n\n")
+
+cat("  Documentation Artifact:", doc_artifact_pct, "%\n")
+cat("    -> Clinical cross-references, not actual weapon data\n\n")
+
+cat("  Potential Weapon:", potential_weapon_pct, "%\n")
+cat("    -> Description suggests weapon but type not classifiable\n\n")
+```
+
+## Sample Descriptions by Subcategory
+
+```{r unknown-samples}
+cat("\n--- SAMPLE DESCRIPTIONS BY SUBCATEGORY ---\n\n")
+
+for (subcat in unique(unknown_decomposed$unknown_subcategory)) {
+  cat(subcat, ":\n")
+
+  samples <- classified_decomposed %>%
+    filter(unknown_subcategory == subcat) %>%
+    slice_head(n = 3) %>%
+    pull(weapon_description)
+
+  for (s in samples) {
+    cat("  -", substr(s, 1, 60), "...\n")
+  }
+  cat("\n")
+}
+```
+
+---
+
+# Revised Prevalence Table
+
+## Adjusted Prevalence with Unknown Decomposition
+
+```{r revised-prevalence}
+# Create revised prevalence that separates Unknown subcategories
+prevalence_revised <- classified_decomposed %>%
+  mutate(
+    # Create detailed category
+    category_detailed = if_else(
+      weapon_category == "Unknown/Not Recorded",
+      paste0("Unknown: ", unknown_subcategory),
+      weapon_category
+    )
+  ) %>%
+  group_by(category_detailed) %>%
+  summarise(
+    n_cases = sum(frequency),
+    .groups = "drop"
+  ) %>%
+  mutate(
+    percent = round(n_cases / total_cases * 100, 2)
+  ) %>%
+  arrange(desc(n_cases))
+
+cat("\n")
+cat(strrep("=", 60), "\n")
+cat("REVISED PREVALENCE TABLE (UNKNOWN DECOMPOSED)\n")
+cat(strrep("=", 60), "\n")
+cat("Total cases: N =", format(total_cases, big.mark = ","), "\n\n")
+
+kable(
+  prevalence_revised,
+  col.names = c("Category", "n", "%"),
+  caption = "Weapon Prevalence with Decomposed Unknown Category"
+)
+```
+
+## Conservative vs Liberal Interpretation
+
+Per Wallace: Sensitivity analysis showing bounds.
+
+```{r bounds-analysis}
+cat("\n--- SENSITIVITY ANALYSIS: PREVALENCE BOUNDS ---\n\n")
+
+# Known weapon cases
+known_cases <- total_cases - total_unknown
+known_pct <- round(known_cases / total_cases * 100, 2)
+
+# Get potential weapon cases
+potential_cases <- unknown_decomposed %>%
+  filter(unknown_subcategory == "Potential Weapon") %>%
+  pull(n_cases) %>%
+  sum()
+
+cat("CONSERVATIVE INTERPRETATION:\n")
+cat("  Count only explicitly classified weapons\n")
+cat("  Known weapons:", known_cases, "cases (", known_pct, "%)\n\n")
+
+cat("LIBERAL INTERPRETATION:\n")
+cat("  Include 'Potential Weapon' as likely weapon presence\n")
+adjusted_known <- known_cases + potential_cases
+adjusted_pct <- round(adjusted_known / total_cases * 100, 2)
+cat("  Adjusted weapons:", adjusted_known, "cases (", adjusted_pct, "%)\n\n")
+
+cat("BOUNDS:\n")
+cat("  Weapon presence range:", known_pct, "% to", adjusted_pct, "%\n")
+cat("  Uncertainty:", round(adjusted_pct - known_pct, 2), "percentage points\n")
+```
+
+---
+
+# Save All Outputs
+
+```{r save-outputs}
+cat("\n--- SAVING OUTPUTS ---\n\n")
+
+# 1. Full classified dataset with context and decomposition
+full_output <- classified_decomposed %>%
+  select(
+    weapon_description,
+    frequency,
+    weapon_category,
+    weapon_context,
+    unknown_subcategory
+  )
+
+full_file <- file.path(output_path, "weapon_classified_enhanced.csv")
+write_csv(full_output, full_file)
+cat("[Output saved] weapon_classified_enhanced.csv\n")
+
+# 2. NIBRS-aligned prevalence
+nibrs_file <- file.path(output_path, "weapon_prevalence_nibrs.csv")
+write_csv(prevalence_nibrs, nibrs_file)
+cat("[Output saved] weapon_prevalence_nibrs.csv\n")
+
+# 3. Context distribution
+context_dist_file <- file.path(output_path, "weapon_context_distribution.csv")
+write_csv(context_by_category, context_dist_file)
+cat("[Output saved] weapon_context_distribution.csv\n")
+
+# 4. Unknown decomposition
+unknown_file <- file.path(output_path, "unknown_decomposition.csv")
+write_csv(unknown_decomposed, unknown_file)
+cat("[Output saved] unknown_decomposition.csv\n")
+
+# 5. Revised prevalence (detailed)
+revised_file <- file.path(output_path, "weapon_prevalence_revised.csv")
+write_csv(prevalence_revised, revised_file)
+cat("[Output saved] weapon_prevalence_revised.csv\n")
+```
+
+---
+
+# Summary
+
+```{r summary}
+cat("\n")
+cat(strrep("=", 70), "\n")
+cat("PHASE 2d COMPLETE: WALLACE REQUIREMENTS IMPLEMENTATION\n")
+cat(strrep("=", 70), "\n\n")
+
+cat("REQUIREMENT 1 - STANDARDIZED CLASSIFICATION:\n")
+cat("  Lexicon mapped to FBI NIBRS Data Element 13 codes\n")
+cat("  Inter-rater reliability validation sample created (n =", nrow(validation_irr), ")\n")
+cat("  Output: weapon_lexicon_nibrs.csv, validation_interrater.csv\n\n")
+
+cat("REQUIREMENT 3 - CIRCUMSTANTIAL CONTEXT:\n")
+cat("  Context categories: Used, Threatened, Present, Implicit/Unspecified\n")
+cat("  Distribution among known weapons:\n")
+for (i in seq_len(nrow(context_overall))) {
+  cat(sprintf("    %-20s %5d cases (%5.1f%%)\n",
+              context_overall$weapon_context[i],
+              context_overall$n_cases[i],
+              context_overall$percent[i]))
+}
+cat("  Output: weapon_classified_context.csv, weapon_context_distribution.csv\n\n")
+
+cat("REQUIREMENT 4 - UNKNOWN DECOMPOSITION:\n")
+cat("  Original Unknown:", total_unknown, "cases (",
+    round(total_unknown/total_cases*100, 1), "%)\n")
+cat("  Decomposed into:\n")
+for (i in seq_len(nrow(unknown_decomposed))) {
+  cat(sprintf("    %-25s %5d cases (%5.1f%% of unknown)\n",
+              unknown_decomposed$unknown_subcategory[i],
+              unknown_decomposed$n_cases[i],
+              unknown_decomposed$percent_of_unknown[i]))
+}
+cat("  Output: unknown_decomposition.csv, weapon_prevalence_revised.csv\n\n")
+
+cat("SENSITIVITY ANALYSIS:\n")
+cat("  Conservative (known only):", known_pct, "% weapon presence\n")
+cat("  Liberal (include potential):", adjusted_pct, "% weapon presence\n")
+cat("  Uncertainty range:", round(adjusted_pct - known_pct, 2), "percentage points\n\n")
+
+cat(strrep("=", 70), "\n")
+```
+
+---
+
+# Session Information
+
+```{r session-info}
+sessionInfo()
+```

@@ -1,0 +1,590 @@
+---
+title: "Phase 2c: Lexicon Expansion"
+subtitle: "Adding Improvised Weapons from Review Queue"
+author: "Mario Morales"
+date: "`r Sys.Date()`"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 3
+    number_sections: true
+    code_folding: show
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  message = FALSE,
+  warning = FALSE
+)
+```
+
+# Overview
+
+**Purpose:** Expand the base lexicon with improvised weapon terms identified in the
+classification review queue, then evaluate whether expansion improves classification.
+
+**Approach:**
+
+1. Load the base lexicon (from 02a)
+2. Analyze review queue for classifiable improvised weapons
+3. Add new terms with proper documentation
+4. Re-run classification with expanded lexicon
+5. Compare prevalence: original vs. expanded
+
+**Decision Criterion:** If expansion meaningfully reduces Unknown/Not Recorded
+while maintaining classification validity, adopt the expanded lexicon.
+
+---
+
+# Setup
+
+## Load Packages
+
+```{r load-packages}
+required_packages <- c(
+  "here",         # Portable file paths
+  "tidyverse",
+  "textstem",
+  "stringdist",
+  "knitr"
+)
+
+for (pkg in required_packages) {
+  if (!requireNamespace(pkg, quietly = TRUE)) {
+    install.packages(pkg)
+  }
+  library(pkg, character.only = TRUE)
+}
+```
+
+## Define Paths
+
+```{r define-paths}
+# Define paths using here() for portability
+lexicon_path <- here("lexicon")
+processed_data_path <- here("data", "processed")
+output_path <- here("output")
+
+cat("Project root:", here(), "\n")
+```
+
+---
+
+# Load Base Data
+
+## Load Original Lexicon
+
+```{r load-lexicon}
+lexicon_file <- file.path(lexicon_path, "weapon_lexicon.csv")
+lexicon_base <- read_csv(lexicon_file, show_col_types = FALSE)
+
+cat("Base lexicon loaded.\n")
+cat("Total terms:", nrow(lexicon_base), "\n")
+```
+
+## Load Original Prevalence (for comparison)
+
+```{r load-original-prevalence}
+original_prevalence <- read_csv(
+file.path(output_path, "weapon_prevalence.csv"),
+show_col_types = FALSE
+)
+
+cat("\nOriginal prevalence:\n")
+print(original_prevalence)
+```
+
+## Load Review Queue
+
+```{r load-review-queue}
+review_queue <- read_csv(
+file.path(output_path, "classification_review_queue.csv"),
+show_col_types = FALSE
+)
+
+cat("\nReview queue loaded.\n")
+cat("Descriptions to review:", nrow(review_queue), "\n")
+cat("Cases represented:", sum(review_queue$frequency), "\n")
+```
+
+## Load Dataset
+
+```{r load-data}
+data_file <- file.path(processed_data_path, "forensic_weapon_sexual.csv")
+weapon_data <- read_csv(data_file, show_col_types = FALSE)
+
+cat("\nDataset loaded.\n")
+cat("Unique descriptions:", nrow(weapon_data), "\n")
+cat("Total cases:", sum(weapon_data$frequency), "\n")
+```
+
+---
+# Lexicon Expansion
+
+## Define Improvised Weapon Terms
+
+Based on manual review of the classification review queue, the following
+improvised weapons can be systematically classified:
+```{r define-expansion-terms}
+# Citation for improvised weapons
+CITATION_IMPROVISED <- "Review queue analysis; NIBRS guidelines for improvised weapons"
+
+# Blunt Object - Items used to strike
+blunt_expansion <- tibble(
+term = c(
+  # Household items used as blunt weapons
+"broom", "brooms",
+"mop", "mops",
+"plunger", "plungers",
+"hairbrush", "hairbrushes",
+"phone", "phones", "cell phone", "cellphone",
+"tv tray", "tray",
+"trash can",
+"flashlight", "flashlights", "torchlight",
+"box", "metal box",
+"can", "cans"
+),
+category = "Blunt Object",
+source = "Lexicon Expansion",
+source_detail = "Improvised blunt instrument - review queue",
+citation = CITATION_IMPROVISED
+)
+
+# Knife/Sharp - Items that can pierce or cut
+sharp_expansion <- tibble(
+term = c(
+  # Writing implements used to stab
+"pencil", "pencils",
+"pen", "pens",
+  # Other sharp improvised
+"syringe", "syringes", "needle", "needles"
+),
+category = "Knife/Sharp",
+source = "Lexicon Expansion",
+source_detail = "Improvised sharp/piercing instrument - review queue",
+citation = CITATION_IMPROVISED
+)
+
+# Other/Personal Force - Restraints, sexual implements, etc.
+other_expansion <- tibble(
+term = c(
+  # Restraints
+"dog collar", "collar",
+"seatbelt", "seat belt",
+"charger", "chargers",
+  # Sexual assault implements (classified per NIBRS as personal weapons/other)
+"vibrator", "vibrators",
+"dildo", "dildos", "strap on", "strap-on",
+  # Other
+"weight", "body weight"
+),
+category = "Other/Personal Force",
+source = "Lexicon Expansion",
+source_detail = "Improvised restraint/personal force instrument - review queue",
+citation = CITATION_IMPROVISED
+)
+
+# Combine all expansion terms
+expansion_terms <- bind_rows(
+blunt_expansion,
+sharp_expansion,
+other_expansion
+)
+
+cat("Expansion terms defined:\n")
+expansion_terms %>%
+count(category) %>%
+print()
+```
+
+## Create Expanded Lexicon
+
+```{r create-expanded-lexicon}
+# Remove any terms that already exist in base lexicon
+new_terms <- expansion_terms %>%
+filter(!term %in% lexicon_base$term)
+
+cat("\nNew terms to add:", nrow(new_terms), "\n")
+
+# Combine base and new terms
+lexicon_expanded <- bind_rows(lexicon_base, new_terms)
+
+cat("Expanded lexicon total terms:", nrow(lexicon_expanded), "\n")
+
+# Save expanded lexicon
+expanded_lexicon_file <- file.path(lexicon_path, "weapon_lexicon_expanded.csv")
+write_csv(lexicon_expanded, expanded_lexicon_file)
+cat("\n[Output saved] weapon_lexicon_expanded.csv\n")
+```
+
+---
+
+# Re-run Classification
+
+## Classification Functions
+
+```{r classification-functions}
+# Preprocessing function
+preprocess_text <- function(text) {
+if (is.na(text) || text == "") return("")
+
+text <- tolower(text)
+
+# Remove quotation marks using Unicode
+quote_pattern <- "[\"\'\u201C\u201D\u2018\u2019\u00AB\u00BB\u201E\u201F]"
+text <- str_remove_all(text, quote_pattern)
+
+# Remove special characters, keep letters, numbers, spaces, apostrophes
+text <- str_replace_all(text, "[^a-z0-9\\s']", " ")
+
+# Collapse multiple spaces
+text <- str_squish(text)
+
+return(text)
+}
+
+# Lemmatization function
+lemmatize_text <- function(text) {
+if (text == "") return("")
+
+words <- unlist(str_split(text, "\\s+"))
+lemmas <- lemmatize_words(words)
+return(paste(lemmas, collapse = " "))
+}
+
+# Find matching categories
+find_matching_categories <- function(description, lexicon_df) {
+if (is.na(description) || description == "") {
+  return(tibble(category = character(), matched_term = character()))
+}
+
+text_clean <- preprocess_text(description)
+text_lemma <- lemmatize_text(text_clean)
+
+matches <- tibble(category = character(), matched_term = character())
+
+for (i in seq_len(nrow(lexicon_df))) {
+  term <- lexicon_df$term[i]
+  category <- lexicon_df$category[i]
+
+  pattern <- paste0("\\b", str_replace_all(term, " ", "\\\\s+"), "\\b")
+
+  if (str_detect(text_clean, pattern) || str_detect(text_lemma, pattern)) {
+    matches <- bind_rows(matches, tibble(category = category, matched_term = term))
+  }
+}
+
+return(matches)
+}
+
+# Apply precedence
+apply_precedence <- function(categories) {
+if (length(categories) == 0) return("Unknown/Not Recorded")
+
+precedence <- c("Firearm", "Knife/Sharp", "Blunt Object", "Other/Personal Force")
+
+for (cat in precedence) {
+  if (cat %in% categories) return(cat)
+}
+
+return("Unknown/Not Recorded")
+}
+
+# Fuzzy matching
+find_fuzzy_match <- function(word, lexicon_terms, max_distance = 1) {
+if (nchar(word) < 4) return(NA)
+
+distances <- stringdist(word, lexicon_terms, method = "lv")
+min_dist <- min(distances)
+
+if (min_dist <= max_distance) {
+  return(lexicon_terms[which.min(distances)])
+}
+
+return(NA)
+}
+
+find_fuzzy_categories <- function(description, lexicon_df) {
+if (is.na(description) || description == "") {
+  return(tibble(category = character(), matched_term = character(),
+                original_word = character()))
+}
+
+text_clean <- preprocess_text(description)
+words <- unlist(str_split(text_clean, "\\s+"))
+
+matches <- tibble(category = character(), matched_term = character(),
+                  original_word = character())
+
+lexicon_terms <- lexicon_df$term
+
+for (word in words) {
+  if (nchar(word) >= 4) {
+    fuzzy_match <- find_fuzzy_match(word, lexicon_terms, max_distance = 1)
+    if (!is.na(fuzzy_match)) {
+      category <- lexicon_df$category[lexicon_df$term == fuzzy_match][1]
+      matches <- bind_rows(matches,
+                          tibble(category = category,
+                                 matched_term = fuzzy_match,
+                                 original_word = word))
+    }
+  }
+}
+
+return(matches)
+}
+```
+
+## Classify with Expanded Lexicon
+
+```{r classify-expanded}
+cat("Classifying with expanded lexicon...\n")
+
+# Classify each description
+classification_expanded <- weapon_data %>%
+rowwise() %>%
+mutate(
+  exact_matches = list(find_matching_categories(weapon_description, lexicon_expanded)),
+  matched_categories = list(unique(exact_matches$category)),
+  matched_terms = list(exact_matches$matched_term),
+  weapon_category = apply_precedence(matched_categories),
+  has_match = length(matched_categories) > 0
+) %>%
+ungroup()
+
+cat("Exact matching complete.\n")
+```
+
+## Apply Fuzzy Matching
+
+```{r fuzzy-expanded}
+unmatched_idx <- which(!classification_expanded$has_match)
+n_unmatched <- length(unmatched_idx)
+
+cat("Unmatched after exact:", n_unmatched, "\n")
+cat("Applying fuzzy matching...\n")
+
+if (n_unmatched > 0) {
+for (i in unmatched_idx) {
+  desc <- classification_expanded$weapon_description[i]
+  fuzzy_matches <- find_fuzzy_categories(desc, lexicon_expanded)
+
+  if (nrow(fuzzy_matches) > 0) {
+    classification_expanded$matched_categories[i] <- list(unique(fuzzy_matches$category))
+    classification_expanded$matched_terms[i] <- list(fuzzy_matches$matched_term)
+    classification_expanded$weapon_category[i] <- apply_precedence(unique(fuzzy_matches$category))
+    classification_expanded$has_match[i] <- TRUE
+  }
+}
+}
+
+n_final_unmatched <- sum(!classification_expanded$has_match)
+cat("Unmatched after fuzzy:", n_final_unmatched, "\n")
+```
+
+## Handle Special Cases
+
+```{r handle-special-expanded}
+none_patterns <- c("^none$", "^no$", "^n/?a$", "^negative$", "no weapon",
+                 "none used", "none stated", "denied")
+unknown_patterns <- c("unknown", "don't know", "dont know", "unsure",
+                    "can't remember", "not sure", "unclear", "refused",
+                    "see history", "see note", "see above", "see narrative")
+
+for (i in seq_len(nrow(classification_expanded))) {
+if (!classification_expanded$has_match[i]) {
+  text <- tolower(classification_expanded$weapon_description[i])
+
+  is_none <- any(sapply(none_patterns, function(p) str_detect(text, p)))
+  is_unknown <- any(sapply(unknown_patterns, function(p) str_detect(text, p)))
+
+  if (is_none || is_unknown || is.na(text) || text == "") {
+    classification_expanded$weapon_category[i] <- "Unknown/Not Recorded"
+  }
+}
+}
+```
+
+---
+
+# Compare Results
+
+## Calculate New Prevalence
+
+```{r new-prevalence}
+total_cases <- sum(weapon_data$frequency)
+
+prevalence_expanded <- classification_expanded %>%
+group_by(weapon_category) %>%
+summarise(
+  n_descriptions = n(),
+  n_cases = sum(frequency),
+  .groups = "drop"
+) %>%
+mutate(
+  percent = round(n_cases / total_cases * 100, 2)
+) %>%
+arrange(desc(n_cases))
+
+cat("\nExpanded lexicon prevalence:\n")
+print(prevalence_expanded)
+```
+
+## Side-by-Side Comparison
+
+```{r comparison}
+# Merge original and expanded for comparison
+comparison <- original_prevalence %>%
+select(weapon_category, n_cases_original = n_cases, percent_original = percent) %>%
+full_join(
+  prevalence_expanded %>%
+    select(weapon_category, n_cases_expanded = n_cases, percent_expanded = percent),
+  by = "weapon_category"
+) %>%
+mutate(
+  change_n = n_cases_expanded - n_cases_original,
+  change_pct = round(percent_expanded - percent_original, 2)
+) %>%
+arrange(desc(n_cases_expanded))
+
+cat("\n")
+cat(strrep("=", 70), "\n")
+cat("COMPARISON: ORIGINAL vs. EXPANDED LEXICON\n")
+cat(strrep("=", 70), "\n\n")
+
+kable(
+comparison,
+col.names = c("Category", "n (Original)", "% (Original)",
+              "n (Expanded)", "% (Expanded)", "Change n", "Change %"),
+align = c("l", "r", "r", "r", "r", "r", "r"),
+caption = "Prevalence Comparison: Original vs. Expanded Lexicon"
+)
+```
+
+## Improvement Metrics
+
+```{r improvement-metrics}
+# Calculate improvement
+unknown_original <- original_prevalence %>%
+filter(weapon_category == "Unknown/Not Recorded") %>%
+pull(percent)
+
+unknown_expanded <- prevalence_expanded %>%
+filter(weapon_category == "Unknown/Not Recorded") %>%
+pull(percent)
+
+reduction_unknown <- unknown_original - unknown_expanded
+
+cat("\n--- IMPROVEMENT METRICS ---\n\n")
+cat("Unknown/Not Recorded:\n")
+cat("  Original:", unknown_original, "%\n")
+cat("  Expanded:", unknown_expanded, "%\n")
+cat("  Reduction:", round(reduction_unknown, 2), "percentage points\n\n")
+
+# Coverage improvement
+coverage_original <- sum(classification_expanded$has_match) / nrow(classification_expanded) * 100
+cat("Description coverage:", round(coverage_original, 1), "%\n")
+```
+
+## New Review Queue
+
+```{r new-review-queue}
+# Identify remaining unmatched descriptions
+review_queue_expanded <- classification_expanded %>%
+filter(!has_match) %>%
+filter(weapon_category == "Unknown/Not Recorded") %>%
+select(weapon_description, frequency, weapon_category) %>%
+mutate(
+  text_lower = tolower(weapon_description),
+  might_be_weapon = !str_detect(text_lower,
+    paste(c(none_patterns, unknown_patterns), collapse = "|"))
+)
+
+n_review_new <- sum(review_queue_expanded$might_be_weapon)
+cases_review_new <- sum(review_queue_expanded$frequency[review_queue_expanded$might_be_weapon])
+
+cat("\n--- REMAINING REVIEW QUEUE ---\n")
+cat("Descriptions potentially containing weapons:", n_review_new, "\n")
+cat("Cases represented:", cases_review_new, "\n")
+
+# Save new review queue
+review_file_expanded <- file.path(output_path, "classification_review_queue_expanded.csv")
+write_csv(review_queue_expanded %>% filter(might_be_weapon), review_file_expanded)
+cat("[Output saved] classification_review_queue_expanded.csv\n")
+```
+
+---
+
+# Save Outputs
+
+```{r save-outputs}
+# Save expanded prevalence
+prevalence_file <- file.path(output_path, "weapon_prevalence_expanded.csv")
+write_csv(prevalence_expanded, prevalence_file)
+cat("\n[Output saved] weapon_prevalence_expanded.csv\n")
+
+# Save comparison
+comparison_file <- file.path(output_path, "prevalence_comparison.csv")
+write_csv(comparison, comparison_file)
+cat("[Output saved] prevalence_comparison.csv\n")
+
+# Save expanded classified dataset
+classified_file <- file.path(output_path, "weapon_classified_expanded.csv")
+classification_expanded %>%
+select(weapon_description, frequency, weapon_category, has_match) %>%
+write_csv(classified_file)
+cat("[Output saved] weapon_classified_expanded.csv\n")
+```
+
+---
+
+# Decision Summary
+
+```{r decision-summary}
+cat("\n")
+cat(strrep("=", 70), "\n")
+cat("PHASE 2c COMPLETE: LEXICON EXPANSION EVALUATION\n")
+cat(strrep("=", 70), "\n\n")
+
+cat("EXPANSION DETAILS:\n")
+cat("  Base lexicon terms:", nrow(lexicon_base), "\n")
+cat("  New terms added:", nrow(new_terms), "\n")
+cat("  Expanded lexicon terms:", nrow(lexicon_expanded), "\n\n")
+
+cat("PREVALENCE COMPARISON:\n")
+for (i in seq_len(nrow(comparison))) {
+cat(sprintf("  %-25s %5d (%5.2f%%) -> %5d (%5.2f%%)  [%+d]\n",
+            comparison$weapon_category[i],
+            comparison$n_cases_original[i],
+            comparison$percent_original[i],
+            comparison$n_cases_expanded[i],
+            comparison$percent_expanded[i],
+            comparison$change_n[i]))
+}
+
+cat("\nKEY METRIC:\n")
+cat("  Unknown/Not Recorded reduced by", round(reduction_unknown, 2), "percentage points\n")
+cat("  Remaining review queue:", n_review_new, "descriptions\n\n")
+
+if (reduction_unknown >= 1) {
+cat("RECOMMENDATION: Expansion provides meaningful improvement.\n")
+cat("  -> Use expanded lexicon (weapon_lexicon_expanded.csv)\n")
+cat("  -> Use expanded prevalence (weapon_prevalence_expanded.csv)\n")
+} else {
+cat("RECOMMENDATION: Expansion provides minimal improvement.\n")
+cat("  -> Keep original lexicon (weapon_lexicon.csv)\n")
+cat("  -> Keep original prevalence (weapon_prevalence.csv)\n")
+}
+
+cat("\n", strrep("=", 70), "\n")
+```
+
+---
+
+# Session Information
+
+```{r session-info}
+sessionInfo()
+```

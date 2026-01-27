@@ -1,0 +1,726 @@
+---
+title: "Phase 1: Data Preparation"
+subtitle: "Weapon Classification for Forensic Medical Examination Records"
+author: "Mario Morales"
+date: "`r Sys.Date()`"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 3
+    number_sections: true
+    code_folding: show
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  message = FALSE,
+  warning = FALSE
+)
+```
+
+# Overview
+
+**Purpose:** Transform raw weapon description data exported from SAS into a clean,
+analysis-ready dataset.
+
+**Context:** This script is part of a larger project to quantify weapon prevalence
+in forensic medical examination records of sexual assault cases. The aim is 
+to convert free-text weapon descriptions into categorical variables
+for descriptive analysis (n and % for each weapon type).
+
+**Reproducibility:** This script is designed to run on any computer. All file
+paths are constructed dynamically using `file.path()`, which handles operating
+system differences (Windows vs. Mac/Linux) automatically.
+
+---
+
+# Objective
+
+This script prepares raw weapon description data for classification analysis.
+
+**Input:** Raw Excel file exported from SAS (`data/raw/weapon description.xlsx`)
+
+**Output:** Clean CSV file ready for classification (`data/processed/forensic_weapon_sexual.csv`)
+
+**Quality Checks:**
+
+1. Identify and separate header rows from data rows
+2. Identify and extract metadata (e.g., "Frequency Missing" counts)
+3. Validate that no data rows are lost in processing
+4. Validate that no metadata rows are included as data
+
+---
+
+# Setup
+
+## Load Packages
+
+```{r load-packages}
+# here: portable file paths across any computer
+library(here)
+
+# tidyverse: data manipulation (dplyr, tidyr) and file I/O (readr)
+library(tidyverse)
+
+# readxl: read Excel files (.xlsx)
+library(readxl)
+
+# janitor: data cleaning utilities (clean_names)
+library(janitor)
+```
+
+## Define Project Paths
+
+```{r define-paths}
+# Define subdirectory paths using here() for portability
+raw_data_path <- here("data", "raw")
+processed_data_path <- here("data", "processed")
+output_path <- here("output")
+
+# Create processed data directory if it doesn't exist
+if (!dir.exists(processed_data_path)) {
+  dir.create(processed_data_path, recursive = TRUE)
+}
+
+# Create output directory if it doesn't exist
+if (!dir.exists(output_path)) {
+  dir.create(output_path, recursive = TRUE)
+}
+
+# Display paths for verification
+cat("Project root:", here(), "\n")
+cat("Raw data path:", raw_data_path, "\n")
+cat("Processed data path:", processed_data_path, "\n")
+```
+
+---
+
+# Read Raw Data
+
+## Identify Raw Data File
+
+```{r identify-raw-file}
+# List all files in the raw data folder
+raw_files <- list.files(raw_data_path, full.names = TRUE)
+
+# Display available files
+cat("Files in raw data folder:\n")
+for (f in raw_files) {
+  cat(" -", basename(f), "\n")
+}
+
+# Identify Excel file (expected: "weapon description.xlsx")
+excel_files <- raw_files[grepl("\\.xlsx$", raw_files, ignore.case = TRUE)]
+
+# Validate: exactly one Excel file expected
+if (length(excel_files) == 0) {
+  stop("ERROR: No Excel file found in data/raw/")
+} else if (length(excel_files) > 1) {
+  cat("WARNING: Multiple Excel files found. Using first one.\n")
+}
+
+raw_file <- excel_files[1]
+cat("\nUsing raw data file:", basename(raw_file), "\n")
+```
+
+## Read All Rows (No Skipping)
+
+```{r read-all-rows}
+# Read the Excel file WITHOUT skipping any rows
+# This allows us to examine the full structure
+raw_all <- read_excel(
+  raw_file,
+  col_names = FALSE,  # Do not treat first row as header
+  col_types = "text"  # Read all columns as text to preserve original values
+)
+
+# Display dimensions
+cat("Total rows read:", nrow(raw_all), "\n")
+cat("Total columns read:", ncol(raw_all), "\n")
+```
+
+## Fix Character Encoding
+
+SAS exports and Excel files sometimes contain "smart quotes" (curly quotes) that
+display incorrectly when read into R. This step normalizes these characters.
+
+```{r fix-encoding}
+# Function to fix common encoding issues from SAS/Excel exports
+# Uses Unicode escape sequences to avoid R parsing errors with special characters
+fix_encoding <- function(text) {
+  # Return NA unchanged
+  if (is.na(text)) return(text)
+
+  # Ensure text is character type
+  text <- as.character(text)
+
+  # Define replacement patterns using Unicode escape sequences
+  # This approach is more robust than using literal special characters
+
+  # Smart double quotes -> straight double quote
+  text <- gsub("\u201c", '"', text)
+  text <- gsub("\u201d", '"', text)
+
+  # Smart single quotes / apostrophes -> straight apostrophe
+  text <- gsub("\u2018", "'", text)
+  text <- gsub("\u2019", "'", text)
+
+  # En-dash and em-dash -> hyphen
+  text <- gsub("\u2013", "-", text)
+  text <- gsub("\u2014", "-", text)
+
+  # Handle mojibake (Windows-1252 characters misread as UTF-8)
+  # These patterns appear when UTF-8 text is read as Windows-1252
+  # Using raw byte sequences converted to strings
+
+  # Left double quote mojibake: â€œ (bytes: C3 A2 E2 82 AC C5 93)
+  text <- gsub("\u00e2\u0080\u009c", '"', text)
+
+
+  # Right double quote mojibake: â€ followed by control char
+  text <- gsub("\u00e2\u0080\u009d", '"', text)
+
+  # Right single quote / apostrophe mojibake: â€™
+
+  text <- gsub("\u00e2\u0080\u0099", "'", text)
+
+  # Left single quote mojibake: â€˜
+  text <- gsub("\u00e2\u0080\u0098", "'", text)
+
+  # En-dash mojibake: â€"
+  text <- gsub("\u00e2\u0080\u0093", "-", text)
+
+  # Em-dash mojibake: â€"
+  text <- gsub("\u00e2\u0080\u0094", "-", text)
+
+  return(text)
+}
+
+# Apply encoding fix to the weapon description column (column 1)
+raw_all <- raw_all %>%
+  mutate(...1 = sapply(...1, fix_encoding))
+
+cat("Encoding fixes applied to weapon descriptions.\n")
+
+# Display last few rows to verify fix
+cat("\nLast 5 rows of column 1 (after encoding fix):\n")
+tail(raw_all$...1, 5)
+```
+
+---
+
+# Examine Data Structure
+
+## First 10 Rows
+
+Examine the beginning of the file to identify header rows.
+
+```{r examine-first-rows}
+# Display first 10 rows with row numbers
+first_rows <- raw_all %>%
+  head(10) %>%
+  mutate(row_number = row_number(), .before = 1)
+
+# Print for inspection
+print(first_rows)
+```
+
+## Last 10 Rows
+
+Examine the end of the file to identify metadata rows.
+
+```{r examine-last-rows}
+# Display last 10 rows with original row numbers
+n_rows <- nrow(raw_all)
+last_rows <- raw_all %>%
+  tail(10) %>%
+  mutate(row_number = (n_rows - 9):n_rows, .before = 1)
+
+# Print for inspection
+print(last_rows)
+```
+
+---
+
+# Identify Data Boundaries
+
+## Detect Header Rows
+
+Header rows typically contain non-numeric values in the Frequency column (column 2).
+
+```{r detect-headers}
+# Attempt to convert column 2 (Frequency) to numeric
+# Rows where this fails (NA) are likely headers or metadata
+raw_all <- raw_all %>%
+  mutate(
+    row_id = row_number(),
+    freq_numeric = suppressWarnings(as.numeric(...2)),
+    is_numeric_freq = !is.na(freq_numeric)
+  )
+
+# Identify first row where Frequency is numeric (start of data)
+first_data_row <- min(raw_all$row_id[raw_all$is_numeric_freq], na.rm = TRUE)
+
+cat("First row with numeric Frequency:", first_data_row, "\n")
+
+# Display rows before data starts (these are headers)
+cat("\nHeader rows (rows 1 to", first_data_row - 1, "):\n")
+raw_all %>%
+  filter(row_id < first_data_row) %>%
+  select(row_id, ...1, ...2, ...3) %>%
+  print()
+```
+
+## Detect Metadata Rows
+
+Metadata rows appear after data ends. They may contain text like "Frequency Missing".
+
+```{r detect-metadata}
+# Identify last row where Frequency is numeric (end of data)
+last_data_row <- max(raw_all$row_id[raw_all$is_numeric_freq], na.rm = TRUE)
+
+cat("Last row with numeric Frequency:", last_data_row, "\n")
+
+# Display rows after data ends (these are metadata)
+metadata_rows <- raw_all %>%
+  filter(row_id > last_data_row)
+
+if (nrow(metadata_rows) > 0) {
+  cat("\nMetadata rows (rows", last_data_row + 1, "to", nrow(raw_all), "):\n")
+  metadata_rows %>%
+    select(row_id, ...1, ...2, ...3) %>%
+    print()
+} else {
+  cat("\nNo metadata rows detected after data.\n")
+}
+```
+
+## Extract Missing Frequency Metadata
+
+```{r extract-missing-metadata}
+# Search for "Frequency Missing" text in all cells
+missing_freq_text <- raw_all %>%
+  filter(row_id > last_data_row) %>%
+  unite("all_text", starts_with("..."), sep = " ", na.rm = TRUE) %>%
+  pull(all_text)
+
+# Extract the missing frequency count using regex
+missing_freq_pattern <- "Frequency\\s*Missing\\s*=?\\s*(\\d+)"
+missing_freq_match <- str_extract(
+  paste(missing_freq_text, collapse = " "),
+  missing_freq_pattern
+)
+
+if (!is.na(missing_freq_match)) {
+  missing_freq_count <- as.numeric(str_extract(missing_freq_match, "\\d+"))
+  cat("Extracted metadata: Frequency Missing =",
+      format(missing_freq_count, big.mark = ","), "\n")
+} else {
+  missing_freq_count <- NA
+  cat("WARNING: 'Frequency Missing' metadata not found.\n")
+}
+```
+
+---
+# Extract Clean Data
+
+## Define Data Boundaries
+
+```{r define-boundaries}
+# Data rows: from first_data_row to last_data_row
+cat("Data boundary: rows", first_data_row, "to", last_data_row, "\n")
+cat("Expected data rows:", last_data_row - first_data_row + 1, "\n")
+```
+
+## Extract Data Rows
+
+```{r extract-data}
+# Extract only the data rows
+clean_data <- raw_all %>%
+  filter(row_id >= first_data_row & row_id <= last_data_row) %>%
+  select(...1, ...2, ...3)
+
+# Assign meaningful column names
+colnames(clean_data) <- c("weapon_description", "frequency", "percent")
+
+# Convert columns to appropriate types
+clean_data <- clean_data %>%
+  mutate(
+    weapon_description = as.character(weapon_description),
+    frequency = as.integer(frequency),
+    percent = as.numeric(percent)
+  )
+
+# Display structure before cleaning
+cat("Data structure (before whitespace cleaning):\n")
+str(clean_data)
+```
+
+## Clean Whitespace and Handle Duplicates
+
+Weapon descriptions may have invisible leading/trailing whitespace that causes
+apparent duplicates. This step trims whitespace and aggregates any true duplicates.
+
+```{r clean-whitespace}
+# Count rows before cleaning
+n_before <- nrow(clean_data)
+
+# Trim leading and trailing whitespace from weapon descriptions
+clean_data <- clean_data %>%
+  mutate(weapon_description = str_trim(weapon_description))
+
+# Check for duplicates after trimming
+duplicates_check <- clean_data %>%
+  count(weapon_description, name = "occurrences") %>%
+  filter(occurrences > 1)
+
+if (nrow(duplicates_check) > 0) {
+  cat("Duplicates found after whitespace trimming:\n")
+
+  # Show the duplicate descriptions with their original rows
+  duplicate_details <- clean_data %>%
+    filter(weapon_description %in% duplicates_check$weapon_description) %>%
+    arrange(weapon_description)
+
+  print(duplicate_details)
+
+  # Aggregate duplicates: sum frequencies, recalculate percent
+  cat("\nAggregating duplicates (summing frequencies)...\n")
+
+  clean_data <- clean_data %>%
+    group_by(weapon_description) %>%
+    summarise(
+      frequency = sum(frequency, na.rm = TRUE),
+      .groups = "drop"
+    ) %>%
+    mutate(
+      # Recalculate percent based on total cases
+      percent = frequency / sum(frequency) * 100
+    )
+
+  n_after <- nrow(clean_data)
+  cat("Rows before aggregation:", n_before, "\n")
+  cat("Rows after aggregation:", n_after, "\n")
+  cat("Duplicates resolved:", n_before - n_after, "\n")
+} else {
+  cat("No duplicates found after whitespace trimming.\n")
+}
+
+# Display final structure
+cat("\nFinal clean data structure:\n")
+str(clean_data)
+```
+
+---
+
+# Validation Checks
+
+## Check 1: No Missing Frequencies in Data
+
+All data rows should have a valid frequency count.
+
+```{r check-no-missing-freq}
+n_missing_freq <- sum(is.na(clean_data$frequency))
+
+cat("Rows with missing frequency:", n_missing_freq, "\n")
+
+if (n_missing_freq > 0) {
+  cat("WARNING: Some data rows have missing frequency values.\n")
+  clean_data %>%
+    filter(is.na(frequency)) %>%
+    head(10) %>%
+    print()
+} else {
+  cat("PASS: All data rows have valid frequency values.\n")
+}
+```
+
+## Check 2: Percentages Sum Approximately to 100%
+
+The sum of percentages should approximate 100%. However, SAS exports often have
+cumulative rounding errors across many rows. With 760 rows, each rounded to 2
+decimal places, the cumulative error can reach several percentage points.
+
+```{r check-percent-sum}
+total_percent <- sum(clean_data$percent, na.rm = TRUE)
+
+cat("Sum of percentages:", round(total_percent, 2), "%\n")
+cat("Deviation from 100%:", round(100 - total_percent, 2), "percentage points\n")
+
+# Calculate expected maximum rounding error
+# Each percentage rounded to 2 decimals has max error of 0.005
+# With n rows, cumulative error could be up to n * 0.005
+n_rows <- nrow(clean_data)
+max_expected_error <- n_rows * 0.005
+cat("Expected max rounding error (", n_rows, " rows):",
+    round(max_expected_error, 2), "percentage points\n")
+
+# Allow tolerance of 5% to account for cumulative rounding in SAS exports
+if (abs(total_percent - 100) < 5) {
+  cat("PASS: Percentages sum within acceptable tolerance (cumulative rounding).\n")
+} else {
+  cat("WARNING: Percentages deviate significantly from 100%. Investigate source data.\n")
+}
+```
+
+## Check 3: Total Cases Calculation
+
+```{r check-total-cases}
+total_cases <- sum(clean_data$frequency, na.rm = TRUE)
+n_unique <- nrow(clean_data)
+
+cat("Unique weapon descriptions:", format(n_unique, big.mark = ","), "\n")
+cat("Total cases (sum of frequencies):", format(total_cases, big.mark = ","), "\n")
+
+if (!is.na(missing_freq_count)) {
+  total_with_missing <- total_cases + missing_freq_count
+  completeness_rate <- total_cases / total_with_missing * 100
+  cat("Cases with missing weapon data:", format(missing_freq_count, big.mark = ","), "\n")
+  cat("Total records in source:", format(total_with_missing, big.mark = ","), "\n")
+  cat("Completeness rate:", round(completeness_rate, 1), "%\n")
+}
+```
+
+## Check 4: No Duplicate Descriptions
+
+After whitespace trimming and aggregation, each weapon description should appear
+only once. This check verifies the deduplication was successful.
+
+```{r check-duplicates}
+# Count remaining duplicates (should be 0 after aggregation step)
+n_duplicates <- clean_data %>%
+  count(weapon_description) %>%
+  filter(n > 1) %>%
+  nrow()
+
+cat("Duplicate weapon descriptions remaining:", n_duplicates, "\n")
+
+if (n_duplicates > 0) {
+  cat("WARNING: Duplicate weapon descriptions still present.\n")
+  cat("This should not happen after the aggregation step. Investigate.\n")
+  clean_data %>%
+    count(weapon_description) %>%
+    filter(n > 1) %>%
+    print()
+} else {
+  cat("PASS: All weapon descriptions are unique.\n")
+}
+```
+
+## Check 5: No Header/Metadata Contamination
+
+Verify no header or metadata text appears in the data.
+
+```{r check-contamination}
+# Common header/metadata patterns that should NOT appear in data
+contamination_patterns <- c(
+  "^Weapon_Description$",
+  "^Frequency$",
+  "^Percent$",
+  "Frequency Missing",
+  "^\\s*$"  # Empty strings
+)
+
+contaminated_rows <- clean_data %>%
+  filter(
+    str_detect(weapon_description,
+               paste(contamination_patterns, collapse = "|"))
+  )
+
+if (nrow(contaminated_rows) > 0) {
+  cat("WARNING: Potential header/metadata contamination detected:\n")
+  print(contaminated_rows)
+} else {
+  cat("PASS: No header/metadata contamination detected.\n")
+}
+```
+
+## Check 6: Encoding Issues Resolved
+
+Verify that character encoding issues (smart quotes, etc.) have been fixed.
+
+```{r check-encoding-fixed}
+# Patterns that indicate encoding problems (mojibake)
+encoding_problem_patterns <- c(
+  "â€",      # Common UTF-8/Windows-1252 mojibake prefix
+  "Ã",       # Another common mojibake character
+  "\u00e2",  # â character often appears in mojibake
+  "â€œ",     # Misencoded left double quote
+  "â€™"      # Misencoded apostrophe
+)
+
+encoding_issues <- clean_data %>%
+  filter(
+    str_detect(weapon_description,
+               paste(encoding_problem_patterns, collapse = "|"))
+  )
+
+if (nrow(encoding_issues) > 0) {
+  cat("WARNING: Encoding issues still present in", nrow(encoding_issues), "rows:\n")
+  print(head(encoding_issues, 10))
+} else {
+  cat("PASS: No character encoding issues detected.\n")
+}
+
+# Also display any rows with special characters for manual verification
+special_char_rows <- clean_data %>%
+  filter(str_detect(weapon_description, '["\'-]')) %>%
+  head(5)
+
+if (nrow(special_char_rows) > 0) {
+  cat("\nSample rows with quotes/apostrophes (verify encoding):\n")
+  print(special_char_rows %>% select(weapon_description))
+}
+```
+
+---
+
+# Save Processed Data
+
+## Save Clean Dataset
+
+```{r save-clean-data}
+# Define output file path
+output_file <- file.path(processed_data_path, "forensic_weapon_sexual.csv")
+
+# Save as CSV with UTF-8 encoding (standard for cross-platform compatibility)
+# write_csv() from readr uses UTF-8 by default, ensuring the file works on any OS
+write_csv(clean_data, output_file)
+
+cat("Clean data saved to:", output_file, "\n")
+cat("Rows saved:", nrow(clean_data), "\n")
+cat("Encoding: UTF-8 (cross-platform compatible)\n")
+```
+
+## Save Metadata Log
+
+```{r save-metadata-log}
+# Create metadata summary
+metadata_log <- tibble(
+  parameter = c(
+    "source_file",
+    "processing_date",
+    "header_rows_skipped",
+    "metadata_rows_excluded",
+    "unique_descriptions",
+    "total_cases",
+    "frequency_missing",
+    "completeness_rate"
+  ),
+  value = c(
+    basename(raw_file),
+    as.character(Sys.Date()),
+    as.character(first_data_row - 1),
+    as.character(nrow(raw_all) - last_data_row),
+    as.character(n_unique),
+    as.character(total_cases),
+    ifelse(is.na(missing_freq_count), "Not found", as.character(missing_freq_count)),
+    ifelse(is.na(missing_freq_count), "N/A",
+           paste0(round(completeness_rate, 1), "%"))
+  )
+)
+
+# Display metadata
+cat("\n--- Processing Metadata ---\n")
+print(metadata_log)
+
+# Save metadata log
+metadata_file <- file.path(output_path, "data_processing_log.csv")
+write_csv(metadata_log, metadata_file)
+cat("\nMetadata log saved to:", metadata_file, "\n")
+```
+
+---
+
+# Summary
+
+```{r summary}
+# Recalculate final counts after all cleaning steps
+n_unique_final <- nrow(clean_data)
+total_cases_final <- sum(clean_data$frequency, na.rm = TRUE)
+
+cat(strrep("=", 60), "\n")
+cat("PHASE 1 COMPLETE: DATA PREPARATION\n")
+cat(strrep("=", 60), "\n\n")
+
+cat("INPUT:\n")
+cat("  File:", basename(raw_file), "\n")
+cat("  Total rows in file:", nrow(raw_all), "\n\n")
+
+cat("PROCESSING:\n")
+cat("  Header rows excluded:", first_data_row - 1, "\n")
+cat("  Metadata rows excluded:", nrow(raw_all) - last_data_row, "\n")
+cat("  Data rows (raw):", last_data_row - first_data_row + 1, "\n")
+cat("  Duplicates aggregated:", (last_data_row - first_data_row + 1) - n_unique_final, "\n\n")
+
+cat("OUTPUT:\n")
+cat("  Clean data file:", basename(output_file), "\n")
+cat("  Unique weapon descriptions:", format(n_unique_final, big.mark = ","), "\n")
+cat("  Total cases represented:", format(total_cases_final, big.mark = ","), "\n")
+
+if (!is.na(missing_freq_count)) {
+  completeness_final <- total_cases_final / (total_cases_final + missing_freq_count) * 100
+  cat("  Cases with missing weapon data:", format(missing_freq_count, big.mark = ","), "\n")
+  cat("  Data completeness:", round(completeness_final, 1), "%\n")
+}
+
+cat("\nVALIDATION STATUS:\n")
+cat("  Missing frequencies in data: ",
+    ifelse(n_missing_freq == 0, "PASS", "FAIL"), "\n")
+cat("  Percentages sum within tolerance: ",
+    ifelse(abs(total_percent - 100) < 5, "PASS", "FAIL"), "\n")
+cat("  No duplicate descriptions: ",
+    ifelse(n_duplicates == 0, "PASS", "FAIL"), "\n")
+cat("  No header/metadata contamination: ",
+    ifelse(nrow(contaminated_rows) == 0, "PASS", "FAIL"), "\n")
+cat("  Encoding issues resolved: ",
+    ifelse(nrow(encoding_issues) == 0, "PASS", "FAIL"), "\n")
+
+cat("\n", strrep("=", 60), "\n")
+cat("Ready for Phase 2: Classification\n")
+cat(strrep("=", 60), "\n")
+```
+
+---
+
+# Session Information
+
+```{r session-info}
+sessionInfo()
+```
+
+---
+
+# Notes on Portability
+
+This script is designed for reproducibility across different systems:
+
+1. **Path handling:** Uses `file.path()` which automatically handles path separators
+   (`/` on Mac/Linux, `\` on Windows).
+
+2. **Working directory detection:** Automatically detects whether it's running from
+   the `/script` folder or project root.
+
+3. **No hardcoded values:** All row counts, totals, and boundaries are calculated
+   dynamically from the data.
+
+4. **Encoding:** Output files use UTF-8 encoding, which is standard across all
+   modern operating systems.
+
+5. **Dependencies:** Only uses CRAN packages (tidyverse, readxl, janitor) that
+   are available on all platforms.
+
+**To run on another system:**
+
+1. Clone the GitHub repository
+2. Place the raw Excel file in `data/raw/`
+3. Open this .Rmd file in RStudio
+4. Click "Knit" or run all chunks
+
+The script will automatically:
+- Detect file locations
+- Create necessary directories
+- Process the data
+- Save outputs to appropriate folders

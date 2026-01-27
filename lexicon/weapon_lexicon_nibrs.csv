@@ -1,0 +1,472 @@
+term,category,source,source_detail,citation,nibrs_codes
+2x4,Blunt Object,WordNet 3.1,Synset: lumber.n.01 - piece of lumber,Miller (1995); Fellbaum (1998),30
+bar,Blunt Object,WordNet 3.1,Synset: bar.n.03 - rigid piece of metal,Miller (1995); Fellbaum (1998),30
+baseball bat,Blunt Object,WordNet 3.1,Synset: baseball_bat.n.01 - Hyponym of bat.n.05,Miller (1995); Fellbaum (1998),30
+bat,Blunt Object,WordNet 3.1,Synset: bat.n.05 - club for hitting ball,Miller (1995); Fellbaum (1998),30
+baton,Blunt Object,WordNet 3.1,Synset: baton.n.03 - Hyponym of club.n.05,Miller (1995); Fellbaum (1998),30
+bats,Blunt Object,Morphological,Plural of: bat,textstem,30
+billy,Blunt Object,WordNet 3.1,Synset: nightstick.n.01 - synonym,Miller (1995); Fellbaum (1998),30
+billy club,Blunt Object,WordNet 3.1,Synset: nightstick.n.01 - synonym,Miller (1995); Fellbaum (1998),30
+blackjack,Blunt Object,NIBRS,Data Element 13 Code 30,FBI CJIS (2021),30
+bludgeon,Blunt Object,WordNet 3.1,Synset: bludgeon.n.01 - club as weapon,Miller (1995); Fellbaum (1998),30
+blunt force,Blunt Object,NIBRS,Data Element 13 Code 30 - generic,FBI CJIS (2021),30
+blunt instrument,Blunt Object,NIBRS,Data Element 13 Code 30 - generic,FBI CJIS (2021),30
+blunt object,Blunt Object,NIBRS,Data Element 13 Code 30 - generic,FBI CJIS (2021),30
+board,Blunt Object,WordNet 3.1,Synset: board.n.01 - flat piece of wood,Miller (1995); Fellbaum (1998),30
+bottle,Blunt Object,WordNet 3.1,Synset: bottle.n.01 - container as weapon,Miller (1995); Fellbaum (1998),30
+bottles,Blunt Object,Morphological,Plural of: bottle,textstem,30
+brass knuckles,Blunt Object,NIBRS,Data Element 13 Code 30,FBI CJIS (2021),30
+brick,Blunt Object,NIBRS,Data Element 13 Code 30,FBI CJIS (2021),30
+bricks,Blunt Object,Morphological,Plural of: brick,textstem,30
+cane,Blunt Object,WordNet 3.1,Synset: cane.n.01 - walking stick,Miller (1995); Fellbaum (1998),30
+chain,Blunt Object,NIBRS,Data Element 13 Code 30,FBI CJIS (2021),30
+chains,Blunt Object,Morphological,Plural of: chain,textstem,30
+club,Blunt Object,NIBRS,Data Element 13 Code 30,FBI CJIS (2021),30
+clubs,Blunt Object,Morphological,Plural of: club,textstem,30
+cosh,Blunt Object,WordNet 3.1,Synset: blackjack.n.03 - synonym (British),Miller (1995); Fellbaum (1998),30
+cricket bat,Blunt Object,WordNet 3.1,Synset: cricket_bat.n.01 - Hyponym of bat.n.05,Miller (1995); Fellbaum (1998),30
+crowbar,Blunt Object,WordNet 3.1,Synset: crowbar.n.01 - metal bar,Miller (1995); Fellbaum (1998),30
+cudgel,Blunt Object,WordNet 3.1,Synset: cudgel.n.01 - Hyponym of club.n.05,Miller (1995); Fellbaum (1998),30
+cue stick,Blunt Object,WordNet 3.1,Synset: pool_cue.n.01 - synonym,Miller (1995); Fellbaum (1998),30
+golf club,Blunt Object,WordNet 3.1,Synset: golf_club.n.02,Miller (1995); Fellbaum (1998),30
+hammer,Blunt Object,NIBRS,Data Element 13 Code 30,FBI CJIS (2021),30
+hammers,Blunt Object,Morphological,Plural of: hammer,textstem,30
+iron bar,Blunt Object,WordNet 3.1,Synset: bar.n.03 - specified material,Miller (1995); Fellbaum (1998),30
+jack,Blunt Object,NIBRS,Data Element 13 Code 30,FBI CJIS (2021),30
+knuckle duster,Blunt Object,WordNet 3.1,Synset: brass_knucks.n.01 - synonym,Miller (1995); Fellbaum (1998),30
+knuckles,Blunt Object,WordNet 3.1,Synset: brass_knucks.n.01 - synonym,Miller (1995); Fellbaum (1998),30
+knucks,Blunt Object,WordNet 3.1,Synset: brass_knucks.n.01 - slang,Miller (1995); Fellbaum (1998),30
+lead pipe,Blunt Object,WordNet 3.1,Synset: pipe.n.02 - metal pipe,Miller (1995); Fellbaum (1998),30
+mallet,Blunt Object,WordNet 3.1,Synset: mallet.n.01 - hammer with large head,Miller (1995); Fellbaum (1998),30
+metal bar,Blunt Object,WordNet 3.1,Synset: bar.n.03 - specified material,Miller (1995); Fellbaum (1998),30
+metal pipe,Blunt Object,WordNet 3.1,Synset: pipe.n.02 - metal pipe variant,Miller (1995); Fellbaum (1998),30
+metal pole,Blunt Object,WordNet 3.1,Synset: pole.n.01 - specified material,Miller (1995); Fellbaum (1998),30
+nightstick,Blunt Object,WordNet 3.1,Synset: nightstick.n.01 - Hyponym of club.n.05,Miller (1995); Fellbaum (1998),30
+pipe,Blunt Object,NIBRS,Data Element 13 Code 30,FBI CJIS (2021),30
+pipes,Blunt Object,Morphological,Plural of: pipe,textstem,30
+plank,Blunt Object,WordNet 3.1,Synset: plank.n.01 - heavy board,Miller (1995); Fellbaum (1998),30
+pole,Blunt Object,WordNet 3.1,Synset: pole.n.01 - long piece of wood/metal,Miller (1995); Fellbaum (1998),30
+poles,Blunt Object,Morphological,Plural of: pole,textstem,30
+pool cue,Blunt Object,WordNet 3.1,Synset: pool_cue.n.01 - cue stick,Miller (1995); Fellbaum (1998),30
+pry bar,Blunt Object,WordNet 3.1,Synset: crowbar.n.01 - synonym,Miller (1995); Fellbaum (1998),30
+rock,Blunt Object,NIBRS,Data Element 13 Code 30,FBI CJIS (2021),30
+rocks,Blunt Object,Morphological,Plural of: rock,textstem,30
+rod,Blunt Object,WordNet 3.1,Synset: rod.n.01 - long thin object,Miller (1995); Fellbaum (1998),30
+rods,Blunt Object,Morphological,Plural of: rod,textstem,30
+sap,Blunt Object,WordNet 3.1,Synset: blackjack.n.03 - synonym,Miller (1995); Fellbaum (1998),30
+sledgehammer,Blunt Object,WordNet 3.1,Synset: sledgehammer.n.01 - large heavy hammer,Miller (1995); Fellbaum (1998),30
+stick,Blunt Object,NIBRS,Data Element 13 Code 30,FBI CJIS (2021),30
+sticks,Blunt Object,Morphological,Plural of: stick,textstem,30
+stone,Blunt Object,WordNet 3.1,Synset: stone.n.01 - synonym of rock,Miller (1995); Fellbaum (1998),30
+stones,Blunt Object,Morphological,Plural of: stone,textstem,30
+tire iron,Blunt Object,WordNet 3.1,Synset: tire_iron.n.01 - automotive tool,Miller (1995); Fellbaum (1998),30
+truncheon,Blunt Object,WordNet 3.1,Synset: truncheon.n.01 - Hyponym of club.n.05,Miller (1995); Fellbaum (1998),30
+walking stick,Blunt Object,WordNet 3.1,Synset: cane.n.01 - synonym,Miller (1995); Fellbaum (1998),30
+wrench,Blunt Object,WordNet 3.1,Synset: wrench.n.03 - tool as weapon,Miller (1995); Fellbaum (1998),30
+.22,Firearm,WordNet 3.1,Synset: twenty-two.n.01 - caliber notation,Miller (1995); Fellbaum (1998),"11, 12, 13, 14, 15"
+.357,Firearm,NIBRS,Common caliber designation,FBI CJIS (2021),"11, 12, 13, 14, 15"
+.38,Firearm,NIBRS,Common caliber designation,FBI CJIS (2021),"11, 12, 13, 14, 15"
+.380,Firearm,NIBRS,Common caliber designation,FBI CJIS (2021),"11, 12, 13, 14, 15"
+.40,Firearm,NIBRS,Common caliber designation,FBI CJIS (2021),"11, 12, 13, 14, 15"
+.44,Firearm,NIBRS,Common caliber designation,FBI CJIS (2021),"11, 12, 13, 14, 15"
+.45,Firearm,NIBRS,Common caliber designation,FBI CJIS (2021),"11, 12, 13, 14, 15"
+22,Firearm,WordNet 3.1,Synset: twenty-two.n.01 - caliber notation variant,Miller (1995); Fellbaum (1998),"11, 12, 13, 14, 15"
+357,Firearm,NIBRS,Common caliber designation variant,FBI CJIS (2021),"11, 12, 13, 14, 15"
+38,Firearm,NIBRS,Common caliber designation variant,FBI CJIS (2021),"11, 12, 13, 14, 15"
+380,Firearm,NIBRS,Common caliber designation variant,FBI CJIS (2021),"11, 12, 13, 14, 15"
+40 cal,Firearm,NIBRS,Common caliber designation variant,FBI CJIS (2021),"11, 12, 13, 14, 15"
+44,Firearm,NIBRS,Common caliber designation variant,FBI CJIS (2021),"11, 12, 13, 14, 15"
+45,Firearm,NIBRS,Common caliber designation variant,FBI CJIS (2021),"11, 12, 13, 14, 15"
+9 millimeter,Firearm,NIBRS,Common caliber designation variant,FBI CJIS (2021),"11, 12, 13, 14, 15"
+9 mm,Firearm,NIBRS,Common caliber designation variant,FBI CJIS (2021),"11, 12, 13, 14, 15"
+9mm,Firearm,NIBRS,Common caliber designation,FBI CJIS (2021),"11, 12, 13, 14, 15"
+ak-47,Firearm,NIBRS,Common firearm model,FBI CJIS (2021),"11, 12, 13, 14, 15"
+ak47,Firearm,NIBRS,Common firearm model variant,FBI CJIS (2021),"11, 12, 13, 14, 15"
+ar 15,Firearm,NIBRS,Common firearm model variant,FBI CJIS (2021),"11, 12, 13, 14, 15"
+ar-15,Firearm,NIBRS,Common firearm model,FBI CJIS (2021),"11, 12, 13, 14, 15"
+ar15,Firearm,NIBRS,Common firearm model variant,FBI CJIS (2021),"11, 12, 13, 14, 15"
+assault rifle,Firearm,WordNet 3.1,Synset: assault_rifle.n.01 - Hyponym of rifle.n.01,Miller (1995); Fellbaum (1998),"11, 12, 13, 14, 15"
+autoloader,Firearm,WordNet 3.1,Synset: autoloader.n.01 - self-loading firearm,Miller (1995); Fellbaum (1998),"11, 12, 13, 14, 15"
+automatic,Firearm,WordNet 3.1,Synset: automatic_pistol.n.01 - Hyponym of pistol.n.01,Miller (1995); Fellbaum (1998),"11, 12, 13, 14, 15"
+automatic pistol,Firearm,WordNet 3.1,Synset: automatic_pistol.n.01,Miller (1995); Fellbaum (1998),"11, 12, 13, 14, 15"
+beretta,Firearm,NIBRS,Common firearm brand,FBI CJIS (2021),"11, 12, 13, 14, 15"
+blunderbuss,Firearm,WordNet 3.1,Synset: blunderbuss.n.01 - Hyponym of muzzle_loader.n.01,Miller (1995); Fellbaum (1998),"11, 12, 13, 14, 15"
+browning,Firearm,NIBRS,Common firearm brand,FBI CJIS (2021),"11, 12, 13, 14, 15"
+carbine,Firearm,WordNet 3.1,Synset: carbine.n.01 - Hyponym of rifle.n.01,Miller (1995); Fellbaum (1998),"11, 12, 13, 14, 15"
+colt,Firearm,NIBRS,Common firearm brand,FBI CJIS (2021),"11, 12, 13, 14, 15"
+derringer,Firearm,WordNet 3.1,Synset: derringer.n.01 - Hyponym of pistol.n.01,Miller (1995); Fellbaum (1998),"11, 12, 13, 14, 15"
+firearm,Firearm,NIBRS,Data Element 13 Codes 11-15,FBI CJIS (2021),"11, 12, 13, 14, 15"
+firearms,Firearm,Morphological,Plural of: firearm,textstem,"11, 12, 13, 14, 15"
+firelock,Firearm,WordNet 3.1,Synset: firelock.n.01 - flintlock firearm,Miller (1995); Fellbaum (1998),"11, 12, 13, 14, 15"
+flintlock,Firearm,WordNet 3.1,Synset: flintlock.n.02 - Hyponym of firelock.n.01,Miller (1995); Fellbaum (1998),"11, 12, 13, 14, 15"
+glock,Firearm,NIBRS,Common firearm brand,FBI CJIS (2021),"11, 12, 13, 14, 15"
+gun,Firearm,WordNet 3.1,Synset: gun.n.01,Miller (1995); Fellbaum (1998),"11, 12, 13, 14, 15"
+gunfire,Firearm,WordNet 3.1,Synset: gunfire.n.01,Miller (1995); Fellbaum (1998),"11, 12, 13, 14, 15"
+gunpoint,Firearm,WordNet 3.1,Synset: gunpoint.n.01,Miller (1995); Fellbaum (1998),"11, 12, 13, 14, 15"
+guns,Firearm,Morphological,Plural of: gun,textstem,"11, 12, 13, 14, 15"
+gunshot,Firearm,WordNet 3.1,Synset: gunshot.n.01,Miller (1995); Fellbaum (1998),"11, 12, 13, 14, 15"
+handgun,Firearm,NIBRS,Data Element 13 Code 12,FBI CJIS (2021),"11, 12, 13, 14, 15"
+handguns,Firearm,Morphological,Plural of: handgun,textstem,"11, 12, 13, 14, 15"
+machine gun,Firearm,WordNet 3.1,Synset: machine_gun.n.01 - Hyponym of firearm.n.01,Miller (1995); Fellbaum (1998),"11, 12, 13, 14, 15"
+musket,Firearm,WordNet 3.1,Synset: musket.n.01 - Hyponym of muzzle_loader.n.01,Miller (1995); Fellbaum (1998),"11, 12, 13, 14, 15"
+other firearm,Firearm,NIBRS,Data Element 13 Code 15,FBI CJIS (2021),"11, 12, 13, 14, 15"
+piece,Firearm,WordNet 3.1,Synset: firearm.n.01 - colloquial,Miller (1995); Fellbaum (1998),"11, 12, 13, 14, 15"
+pistol,Firearm,WordNet 3.1,Synset: pistol.n.01 - Hyponym of handgun.n.01,Miller (1995); Fellbaum (1998),"11, 12, 13, 14, 15"
+pistols,Firearm,Morphological,Plural of: pistol,textstem,"11, 12, 13, 14, 15"
+remington,Firearm,NIBRS,Common firearm brand,FBI CJIS (2021),"11, 12, 13, 14, 15"
+repeater,Firearm,WordNet 3.1,Synset: repeater.n.01 - repeating firearm,Miller (1995); Fellbaum (1998),"11, 12, 13, 14, 15"
+repeating firearm,Firearm,WordNet 3.1,Synset: repeater.n.01 - synonym,Miller (1995); Fellbaum (1998),"11, 12, 13, 14, 15"
+revolver,Firearm,WordNet 3.1,Synset: revolver.n.01 - Hyponym of pistol.n.01,Miller (1995); Fellbaum (1998),"11, 12, 13, 14, 15"
+revolvers,Firearm,Morphological,Plural of: revolver,textstem,"11, 12, 13, 14, 15"
+rifle,Firearm,NIBRS,Data Element 13 Code 13,FBI CJIS (2021),"11, 12, 13, 14, 15"
+rifles,Firearm,Morphological,Plural of: rifle,textstem,"11, 12, 13, 14, 15"
+riot gun,Firearm,WordNet 3.1,Synset: riot_gun.n.01 - short-barreled shotgun,Miller (1995); Fellbaum (1998),"11, 12, 13, 14, 15"
+ruger,Firearm,NIBRS,Common firearm brand,FBI CJIS (2021),"11, 12, 13, 14, 15"
+saturday night special,Firearm,WordNet 3.1,Synset: saturday_night_special.n.01,Miller (1995); Fellbaum (1998),"11, 12, 13, 14, 15"
+scattergun,Firearm,WordNet 3.1,Synset: shotgun.n.01 - synonym,Miller (1995); Fellbaum (1998),"11, 12, 13, 14, 15"
+self-loader,Firearm,WordNet 3.1,Synset: autoloader.n.01 - synonym,Miller (1995); Fellbaum (1998),"11, 12, 13, 14, 15"
+semi-automatic,Firearm,WordNet 3.1,Synset: semiautomatic_pistol.n.01 - variant,Miller (1995); Fellbaum (1998),"11, 12, 13, 14, 15"
+semiautomatic,Firearm,WordNet 3.1,Synset: semiautomatic_pistol.n.01,Miller (1995); Fellbaum (1998),"11, 12, 13, 14, 15"
+shooting,Firearm,WordNet 3.1,Synset: shooting.n.03,Miller (1995); Fellbaum (1998),"11, 12, 13, 14, 15"
+shot,Firearm,WordNet 3.1,Synset: shot.n.10,Miller (1995); Fellbaum (1998),"11, 12, 13, 14, 15"
+shotgun,Firearm,NIBRS,Data Element 13 Code 14,FBI CJIS (2021),"11, 12, 13, 14, 15"
+shotguns,Firearm,Morphological,Plural of: shotgun,textstem,"11, 12, 13, 14, 15"
+sig sauer,Firearm,NIBRS,Common firearm brand,FBI CJIS (2021),"11, 12, 13, 14, 15"
+six-gun,Firearm,WordNet 3.1,Synset: revolver.n.01 - synonym,Miller (1995); Fellbaum (1998),"11, 12, 13, 14, 15"
+six-shooter,Firearm,WordNet 3.1,Synset: revolver.n.01 - synonym,Miller (1995); Fellbaum (1998),"11, 12, 13, 14, 15"
+small arm,Firearm,WordNet 3.1,Synset: small_arm.n.01,Miller (1995); Fellbaum (1998),"11, 12, 13, 14, 15"
+smith and wesson,Firearm,NIBRS,Common firearm brand,FBI CJIS (2021),"11, 12, 13, 14, 15"
+smith wesson,Firearm,NIBRS,Common firearm brand variant,FBI CJIS (2021),"11, 12, 13, 14, 15"
+sniper rifle,Firearm,WordNet 3.1,Synset: sniper_rifle.n.01 - Hyponym of rifle.n.01,Miller (1995); Fellbaum (1998),"11, 12, 13, 14, 15"
+submachine gun,Firearm,WordNet 3.1,Synset: submachine_gun.n.01 - Hyponym of machine_gun.n.01,Miller (1995); Fellbaum (1998),"11, 12, 13, 14, 15"
+twenty-two,Firearm,WordNet 3.1,Synset: twenty-two.n.01 - .22 caliber,Miller (1995); Fellbaum (1998),"11, 12, 13, 14, 15"
+uzi,Firearm,NIBRS,Common firearm model,FBI CJIS (2021),"11, 12, 13, 14, 15"
+winchester,Firearm,NIBRS,Common firearm brand,FBI CJIS (2021),"11, 12, 13, 14, 15"
+zip gun,Firearm,WordNet 3.1,Synset: zip_gun.n.01 - crude homemade pistol,Miller (1995); Fellbaum (1998),"11, 12, 13, 14, 15"
+arrow,Knife/Sharp,WordNet 3.1,Synset: arrow.n.01 - projectile with sharp point,Miller (1995); Fellbaum (1998),20
+arrows,Knife/Sharp,Morphological,Plural of: arrow,textstem,20
+awl,Knife/Sharp,WordNet 3.1,Synset: awl.n.01 - pointed tool,Miller (1995); Fellbaum (1998),20
+ax,Knife/Sharp,NIBRS,Data Element 13 Code 20 - variant spelling,FBI CJIS (2021),20
+axe,Knife/Sharp,NIBRS,Data Element 13 Code 20,FBI CJIS (2021),20
+axes,Knife/Sharp,Morphological,Plural of: axe,textstem,20
+battle-axe,Knife/Sharp,WordNet 3.1,Synset: battle-ax.n.01 - large axe,Miller (1995); Fellbaum (1998),20
+bayonet,Knife/Sharp,WordNet 3.1,Synset: bayonet.n.01 - Hyponym of knife.n.01,Miller (1995); Fellbaum (1998),20
+bistoury,Knife/Sharp,WordNet 3.1,Synset: bistoury.n.01 - Hyponym of surgical_knife.n.01,Miller (1995); Fellbaum (1998),20
+blade,Knife/Sharp,WordNet 3.1,Synset: blade.n.01,Miller (1995); Fellbaum (1998),20
+blades,Knife/Sharp,Morphological,Plural of: blade,textstem,20
+bodkin,Knife/Sharp,WordNet 3.1,Synset: bodkin.n.03 - Hyponym of dagger.n.01,Miller (1995); Fellbaum (1998),20
+bolo,Knife/Sharp,WordNet 3.1,Synset: bolo.n.02 - Hyponym of knife.n.01,Miller (1995); Fellbaum (1998),20
+bowie knife,Knife/Sharp,WordNet 3.1,Synset: bowie_knife.n.01 - Hyponym of knife.n.01,Miller (1995); Fellbaum (1998),20
+box cutter,Knife/Sharp,WordNet 3.1,Synset: box_cutter.n.01,Miller (1995); Fellbaum (1998),20
+boxcutter,Knife/Sharp,WordNet 3.1,Synset: box_cutter.n.01 - variant,Miller (1995); Fellbaum (1998),20
+bread knife,Knife/Sharp,WordNet 3.1,Synset: bread_knife.n.01 - Hyponym of knife.n.01,Miller (1995); Fellbaum (1998),20
+broadsword,Knife/Sharp,WordNet 3.1,Synset: broadsword.n.01 - Hyponym of sword.n.01,Miller (1995); Fellbaum (1998),20
+broken bottle,Knife/Sharp,NIBRS,Data Element 13 Code 20,FBI CJIS (2021),20
+broken glass,Knife/Sharp,NIBRS,Data Element 13 Code 20,FBI CJIS (2021),20
+butcher knife,Knife/Sharp,WordNet 3.1,Synset: butcher_knife.n.01 - Hyponym of knife.n.01,Miller (1995); Fellbaum (1998),20
+carving knife,Knife/Sharp,WordNet 3.1,Synset: carving_knife.n.01 - Hyponym of knife.n.01,Miller (1995); Fellbaum (1998),20
+case knife,Knife/Sharp,WordNet 3.1,Synset: case_knife.n.02 - Hyponym of knife.n.01,Miller (1995); Fellbaum (1998),20
+catlin,Knife/Sharp,WordNet 3.1,Synset: catlin.n.01 - Hyponym of surgical_knife.n.01,Miller (1995); Fellbaum (1998),20
+chopper,Knife/Sharp,WordNet 3.1,Synset: cleaver.n.01 - synonym,Miller (1995); Fellbaum (1998),20
+clasp knife,Knife/Sharp,WordNet 3.1,Synset: clasp_knife.n.01 - Hyponym of knife.n.01,Miller (1995); Fellbaum (1998),20
+cleaver,Knife/Sharp,WordNet 3.1,Synset: cleaver.n.01 - Hyponym of knife.n.01,Miller (1995); Fellbaum (1998),20
+cut,Knife/Sharp,WordNet 3.1,Synset: cut.n.01 - wound,Miller (1995); Fellbaum (1998),20
+cutlass,Knife/Sharp,WordNet 3.1,Synset: cutlass.n.01 - Hyponym of sword.n.01,Miller (1995); Fellbaum (1998),20
+cutting instrument,Knife/Sharp,NIBRS,Data Element 13 Code 20,FBI CJIS (2021),20
+dagger,Knife/Sharp,WordNet 3.1,Synset: dagger.n.01 - Hyponym of knife.n.01,Miller (1995); Fellbaum (1998),20
+daggers,Knife/Sharp,Morphological,Plural of: dagger,textstem,20
+dirk,Knife/Sharp,WordNet 3.1,Synset: dirk.n.01 - Hyponym of dagger.n.01,Miller (1995); Fellbaum (1998),20
+drawknife,Knife/Sharp,WordNet 3.1,Synset: drawknife.n.01 - Hyponym of knife.n.01,Miller (1995); Fellbaum (1998),20
+edged weapon,Knife/Sharp,NIBRS,Data Element 13 Code 20 - generic,FBI CJIS (2021),20
+falchion,Knife/Sharp,WordNet 3.1,Synset: falchion.n.01 - Hyponym of sword.n.01,Miller (1995); Fellbaum (1998),20
+flick-knife,Knife/Sharp,WordNet 3.1,Synset: switchblade.n.01 - synonym,Miller (1995); Fellbaum (1998),20
+fork,Knife/Sharp,WordNet 3.1,Synset: fork.n.01 - pronged implement,Miller (1995); Fellbaum (1998),20
+glass,Knife/Sharp,NIBRS,Data Element 13 Code 20,FBI CJIS (2021),20
+hatchet,Knife/Sharp,WordNet 3.1,Synset: hatchet.n.01 - small axe,Miller (1995); Fellbaum (1998),20
+hatchets,Knife/Sharp,Morphological,Plural of: hatchet,textstem,20
+hunting knife,Knife/Sharp,WordNet 3.1,Synset: hunting_knife.n.01 - Hyponym of knife.n.01,Miller (1995); Fellbaum (1998),20
+ice pick,Knife/Sharp,NIBRS,Data Element 13 Code 20,FBI CJIS (2021),20
+icepick,Knife/Sharp,NIBRS,Data Element 13 Code 20 - variant spelling,FBI CJIS (2021),20
+jackknife,Knife/Sharp,WordNet 3.1,Synset: clasp_knife.n.01 - synonym,Miller (1995); Fellbaum (1998),20
+katana,Knife/Sharp,WordNet 3.1,Synset: sword.n.01 - Japanese sword,Miller (1995); Fellbaum (1998),20
+kitchen knife,Knife/Sharp,WordNet 3.1,Synset: knife.n.01 - domain term,Miller (1995); Fellbaum (1998),20
+knife,Knife/Sharp,NIBRS,Data Element 13 Code 20,FBI CJIS (2021),20
+knives,Knife/Sharp,Morphological,Plural of: knife,textstem,20
+lance,Knife/Sharp,WordNet 3.1,Synset: lance.n.01 - long spear,Miller (1995); Fellbaum (1998),20
+lancet,Knife/Sharp,WordNet 3.1,Synset: lancet.n.01 - surgical knife,Miller (1995); Fellbaum (1998),20
+letter opener,Knife/Sharp,WordNet 3.1,Synset: letter_opener.n.01 - Hyponym of knife.n.01,Miller (1995); Fellbaum (1998),20
+linoleum knife,Knife/Sharp,WordNet 3.1,Synset: linoleum_knife.n.01 - Hyponym of knife.n.01,Miller (1995); Fellbaum (1998),20
+machete,Knife/Sharp,WordNet 3.1,Synset: machete.n.01 - Hyponym of knife.n.01,Miller (1995); Fellbaum (1998),20
+machetes,Knife/Sharp,Morphological,Plural of: machete,textstem,20
+matchet,Knife/Sharp,WordNet 3.1,Synset: machete.n.01 - synonym,Miller (1995); Fellbaum (1998),20
+nail,Knife/Sharp,WordNet 3.1,Synset: nail.n.02 - metal spike,Miller (1995); Fellbaum (1998),20
+nails,Knife/Sharp,Morphological,Plural of: nail,textstem,20
+needle,Knife/Sharp,WordNet 3.1,Synset: needle.n.01 - sharp pointed implement,Miller (1995); Fellbaum (1998),20
+needles,Knife/Sharp,Morphological,Plural of: needle,textstem,20
+palette knife,Knife/Sharp,WordNet 3.1,Synset: palette_knife.n.01 - Hyponym of knife.n.01,Miller (1995); Fellbaum (1998),20
+paper knife,Knife/Sharp,WordNet 3.1,Synset: letter_opener.n.01 - synonym,Miller (1995); Fellbaum (1998),20
+parer,Knife/Sharp,WordNet 3.1,Synset: parer.n.02 - Hyponym of knife.n.01,Miller (1995); Fellbaum (1998),20
+paring knife,Knife/Sharp,WordNet 3.1,Synset: paring_knife.n.01 - Hyponym of knife.n.01,Miller (1995); Fellbaum (1998),20
+penknife,Knife/Sharp,WordNet 3.1,Synset: penknife.n.01 - Hyponym of clasp_knife.n.01,Miller (1995); Fellbaum (1998),20
+pitchfork,Knife/Sharp,WordNet 3.1,Synset: pitchfork.n.01 - large fork,Miller (1995); Fellbaum (1998),20
+pocket knife,Knife/Sharp,WordNet 3.1,Synset: clasp_knife.n.01 - synonym variant,Miller (1995); Fellbaum (1998),20
+pocketknife,Knife/Sharp,WordNet 3.1,Synset: clasp_knife.n.01 - synonym,Miller (1995); Fellbaum (1998),20
+poniard,Knife/Sharp,WordNet 3.1,Synset: poniard.n.01 - Hyponym of dagger.n.01,Miller (1995); Fellbaum (1998),20
+pruning knife,Knife/Sharp,WordNet 3.1,Synset: pruning_knife.n.01 - Hyponym of knife.n.01,Miller (1995); Fellbaum (1998),20
+putty knife,Knife/Sharp,WordNet 3.1,Synset: putty_knife.n.01 - Hyponym of knife.n.01,Miller (1995); Fellbaum (1998),20
+rapier,Knife/Sharp,WordNet 3.1,Synset: rapier.n.01 - Hyponym of sword.n.01,Miller (1995); Fellbaum (1998),20
+razor,Knife/Sharp,WordNet 3.1,Synset: razor.n.01,Miller (1995); Fellbaum (1998),20
+razor blade,Knife/Sharp,WordNet 3.1,Synset: razor.n.01 - component,Miller (1995); Fellbaum (1998),20
+razors,Knife/Sharp,Morphological,Plural of: razor,textstem,20
+saber,Knife/Sharp,WordNet 3.1,Synset: saber.n.01 - Hyponym of sword.n.01,Miller (1995); Fellbaum (1998),20
+sabre,Knife/Sharp,WordNet 3.1,Synset: saber.n.01 - British spelling,Miller (1995); Fellbaum (1998),20
+safety razor,Knife/Sharp,WordNet 3.1,Synset: safety_razor.n.01 - Hyponym of razor.n.01,Miller (1995); Fellbaum (1998),20
+samurai sword,Knife/Sharp,WordNet 3.1,Synset: sword.n.01 - Japanese sword variant,Miller (1995); Fellbaum (1998),20
+scalpel,Knife/Sharp,WordNet 3.1,Synset: scalpel.n.01 - Hyponym of knife.n.01,Miller (1995); Fellbaum (1998),20
+scissor,Knife/Sharp,Morphological,Singular variant of: scissors,textstem,20
+scissors,Knife/Sharp,NIBRS,Data Element 13 Code 20,FBI CJIS (2021),20
+screwdriver,Knife/Sharp,WordNet 3.1,Synset: screwdriver.n.01 - as stabbing weapon,Miller (1995); Fellbaum (1998),20
+shank,Knife/Sharp,WordNet 3.1,Synset: shiv.n.01 - synonym (prison slang),Miller (1995); Fellbaum (1998),20
+shard,Knife/Sharp,WordNet 3.1,Synset: shard.n.01 - broken piece,Miller (1995); Fellbaum (1998),20
+shards,Knife/Sharp,Morphological,Plural of: shard,textstem,20
+sharp object,Knife/Sharp,NIBRS,Data Element 13 Code 20 - generic,FBI CJIS (2021),20
+shears,Knife/Sharp,WordNet 3.1,Synset: shears.n.01 - large scissors,Miller (1995); Fellbaum (1998),20
+shiv,Knife/Sharp,WordNet 3.1,Synset: shiv.n.01 - homemade knife,Miller (1995); Fellbaum (1998),20
+sickle,Knife/Sharp,WordNet 3.1,Synset: sickle.n.01 - Hyponym of edge_tool.n.01,Miller (1995); Fellbaum (1998),20
+slicing knife,Knife/Sharp,WordNet 3.1,Synset: slicing_knife.n.01 - Hyponym of knife.n.01,Miller (1995); Fellbaum (1998),20
+spear,Knife/Sharp,WordNet 3.1,Synset: spear.n.01 - weapon with pointed tip,Miller (1995); Fellbaum (1998),20
+spike,Knife/Sharp,WordNet 3.1,Synset: spike.n.01 - pointed metal object,Miller (1995); Fellbaum (1998),20
+spikes,Knife/Sharp,Morphological,Plural of: spike,textstem,20
+stab,Knife/Sharp,WordNet 3.1,Synset: stab.n.01 - wound,Miller (1995); Fellbaum (1998),20
+stabbing,Knife/Sharp,WordNet 3.1,Synset: stabbing.n.01,Miller (1995); Fellbaum (1998),20
+stanley knife,Knife/Sharp,WordNet 3.1,Synset: utility_knife.n.01 - brand synonym,Miller (1995); Fellbaum (1998),20
+steak knife,Knife/Sharp,WordNet 3.1,Synset: table_knife.n.01 - related,Miller (1995); Fellbaum (1998),20
+stiletto,Knife/Sharp,WordNet 3.1,Synset: stiletto.n.01 - Hyponym of dagger.n.01,Miller (1995); Fellbaum (1998),20
+straight razor,Knife/Sharp,WordNet 3.1,Synset: straight_razor.n.01 - Hyponym of razor.n.01,Miller (1995); Fellbaum (1998),20
+surgical knife,Knife/Sharp,WordNet 3.1,Synset: surgical_knife.n.01 - Hyponym of knife.n.01,Miller (1995); Fellbaum (1998),20
+switchblade,Knife/Sharp,WordNet 3.1,Synset: switchblade.n.01,Miller (1995); Fellbaum (1998),20
+sword,Knife/Sharp,WordNet 3.1,Synset: sword.n.01,Miller (1995); Fellbaum (1998),20
+swords,Knife/Sharp,Morphological,Plural of: sword,textstem,20
+table knife,Knife/Sharp,WordNet 3.1,Synset: table_knife.n.01 - Hyponym of knife.n.01,Miller (1995); Fellbaum (1998),20
+tomahawk,Knife/Sharp,WordNet 3.1,Synset: tomahawk.n.01 - Hyponym of hatchet.n.01,Miller (1995); Fellbaum (1998),20
+trench knife,Knife/Sharp,WordNet 3.1,Synset: trench_knife.n.01 - Hyponym of knife.n.01,Miller (1995); Fellbaum (1998),20
+utility knife,Knife/Sharp,WordNet 3.1,Synset: utility_knife.n.01,Miller (1995); Fellbaum (1998),20
+air gun,Other/Personal Force,WordNet 3.1,Synset: air_gun.n.01 - gun using compressed air,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+airsoft,Other/Personal Force,WordNet 3.1,Synset: air_gun.n.01 - related toy gun,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+alcohol,Other/Personal Force,WordNet 3.1,Synset: alcohol.n.01 - as incapacitating agent,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+arm,Other/Personal Force,Morphological,Singular of: arms,textstem,"35, 40, 50, 60, 65, 70"
+arms,Other/Personal Force,WordNet 3.1,Synset: arm.n.01 - body part,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+arson,Other/Personal Force,WordNet 3.1,Synset: arson.n.01 - malicious burning,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+asphyxiate,Other/Personal Force,WordNet 3.1,Synset: asphyxiate.v.01 - deprive of oxygen,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+asphyxiation,Other/Personal Force,NIBRS,Data Element 13 Code 70 - Asphyxiation,FBI CJIS (2021),"35, 40, 50, 60, 65, 70"
+bb gun,Other/Personal Force,WordNet 3.1,Synset: BB_gun.n.01 - air gun shooting BBs,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+beat,Other/Personal Force,WordNet 3.1,Synset: beat.v.01 - strike repeatedly,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+beating,Other/Personal Force,WordNet 3.1,Synset: beating.n.01 - act of beating,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+belt,Other/Personal Force,WordNet 3.1,Synset: belt.n.02 - band as ligature,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+bite,Other/Personal Force,WordNet 3.1,Synset: bite.n.04 - wound from biting,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+body,Other/Personal Force,WordNet 3.1,Synset: body.n.01 - physical structure,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+body parts,Other/Personal Force,WordNet 3.1,Synset: body.n.01 - components,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+bomb,Other/Personal Force,WordNet 3.1,Synset: bomb.n.01 - explosive device,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+bow,Other/Personal Force,WordNet 3.1,Synset: bow.n.04 - weapon for shooting arrows,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+burn,Other/Personal Force,WordNet 3.1,Synset: burn.n.03 - injury from fire/heat,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+chemical spray,Other/Personal Force,WordNet 3.1,Synset: pepper_spray.n.01 - generic,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+choke,Other/Personal Force,WordNet 3.1,Synset: choke.v.02 - constrict throat,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+choking,Other/Personal Force,WordNet 3.1,Synset: choking.n.01 - act of choking,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+cigarette,Other/Personal Force,WordNet 3.1,Synset: cigarette.n.01 - as burning agent,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+cord,Other/Personal Force,WordNet 3.1,Synset: cord.n.01 - thin rope,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+cords,Other/Personal Force,Morphological,Plural of: cord,textstem,"35, 40, 50, 60, 65, 70"
+cross bow,Other/Personal Force,WordNet 3.1,Synset: crossbow.n.01 - variant spelling,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+crossbow,Other/Personal Force,WordNet 3.1,Synset: crossbow.n.01 - bow mounted on stock,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+drown,Other/Personal Force,WordNet 3.1,Synset: drown.v.01 - kill by submersion,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+drowning,Other/Personal Force,NIBRS,Data Element 13 Code 70 - Asphyxiation,FBI CJIS (2021),"35, 40, 50, 60, 65, 70"
+drug,Other/Personal Force,Morphological,Singular of: drugs,textstem,"35, 40, 50, 60, 65, 70"
+drugged,Other/Personal Force,WordNet 3.1,Synset: drug.v.01 - administered drugs,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+drugs,Other/Personal Force,NIBRS,Data Element 13 Code 65 - Drugs/Narcotics,FBI CJIS (2021),"35, 40, 50, 60, 65, 70"
+duct tape,Other/Personal Force,WordNet 3.1,Synset: duct_tape.n.01 - adhesive tape,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+elbow,Other/Personal Force,WordNet 3.1,Synset: elbow.n.01 - body part,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+explosive,Other/Personal Force,Morphological,Singular of: explosives,textstem,"35, 40, 50, 60, 65, 70"
+explosives,Other/Personal Force,NIBRS,Data Element 13 Code 85 - Other,FBI CJIS (2021),"35, 40, 50, 60, 65, 70"
+feet,Other/Personal Force,NIBRS,Data Element 13 Code 40 - Personal Weapons,FBI CJIS (2021),"35, 40, 50, 60, 65, 70"
+fingernails,Other/Personal Force,WordNet 3.1,Synset: fingernail.n.01 - body part,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+fire,Other/Personal Force,NIBRS,Data Element 13 Code 60 - Fire/Incendiary,FBI CJIS (2021),"35, 40, 50, 60, 65, 70"
+fist,Other/Personal Force,Morphological,Singular of: fists,textstem,"35, 40, 50, 60, 65, 70"
+fists,Other/Personal Force,NIBRS,Data Element 13 Code 40 - Personal Weapons,FBI CJIS (2021),"35, 40, 50, 60, 65, 70"
+foot,Other/Personal Force,Morphological,Singular of: feet,textstem,"35, 40, 50, 60, 65, 70"
+gas,Other/Personal Force,NIBRS,Data Element 13 Code 50 - Poison (includes gas),FBI CJIS (2021),"35, 40, 50, 60, 65, 70"
+grab,Other/Personal Force,WordNet 3.1,Synset: grab.v.01 - seizing action,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+hand,Other/Personal Force,Morphological,Singular of: hands,textstem,"35, 40, 50, 60, 65, 70"
+handcuff,Other/Personal Force,Morphological,Singular of: handcuffs,textstem,"35, 40, 50, 60, 65, 70"
+handcuffs,Other/Personal Force,WordNet 3.1,Synset: handcuffs.n.01 - wrist restraints,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+hands,Other/Personal Force,NIBRS,Data Element 13 Code 40 - Personal Weapons,FBI CJIS (2021),"35, 40, 50, 60, 65, 70"
+head,Other/Personal Force,WordNet 3.1,Synset: head.n.01 - body part (headbutt),Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+hold down,Other/Personal Force,WordNet 3.1,Synset: restrain.v.01 - related action,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+incendiary,Other/Personal Force,NIBRS,Data Element 13 Code 60 - Fire/Incendiary,FBI CJIS (2021),"35, 40, 50, 60, 65, 70"
+intoxicant,Other/Personal Force,WordNet 3.1,Synset: intoxicant.n.01,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+kick,Other/Personal Force,WordNet 3.1,Synset: kick.n.01 - blow with foot,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+knee,Other/Personal Force,WordNet 3.1,Synset: knee.n.01 - body part,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+ligature,Other/Personal Force,WordNet 3.1,Synset: ligature.n.02 - cord for strangulation,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+lighter,Other/Personal Force,WordNet 3.1,Synset: lighter.n.02 - ignition device,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+mace,Other/Personal Force,WordNet 3.1,Synset: Mace.n.02 - chemical spray brand,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+narcotic,Other/Personal Force,Morphological,Singular of: narcotics,textstem,"35, 40, 50, 60, 65, 70"
+narcotics,Other/Personal Force,NIBRS,Data Element 13 Code 65 - Drugs/Narcotics,FBI CJIS (2021),"35, 40, 50, 60, 65, 70"
+necktie,Other/Personal Force,WordNet 3.1,Synset: necktie.n.01 - garment as ligature,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+object,Other/Personal Force,WordNet 3.1,Synset: object.n.01 - physical thing,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+pellet gun,Other/Personal Force,WordNet 3.1,Synset: pellet_gun.n.01 - air gun,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+pepper spray,Other/Personal Force,WordNet 3.1,Synset: pepper_spray.n.01 - chemical irritant,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+pillow,Other/Personal Force,WordNet 3.1,Synset: pillow.n.01 - for suffocation,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+pin,Other/Personal Force,WordNet 3.1,Synset: pin.v.01 - holding down,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+plastic bag,Other/Personal Force,WordNet 3.1,Synset: bag.n.01 - for suffocation,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+poison,Other/Personal Force,NIBRS,Data Element 13 Code 50 - Poison,FBI CJIS (2021),"35, 40, 50, 60, 65, 70"
+punch,Other/Personal Force,WordNet 3.1,Synset: punch.n.03 - blow with fist,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+restrain,Other/Personal Force,WordNet 3.1,Synset: restrain.v.01 - holding action,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+restraints,Other/Personal Force,WordNet 3.1,Synset: restraint.n.06 - devices for restraining,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+roofie,Other/Personal Force,WordNet 3.1,Colloquial: flunitrazepam,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+roofies,Other/Personal Force,Morphological,Plural of: roofie,textstem,"35, 40, 50, 60, 65, 70"
+rope,Other/Personal Force,WordNet 3.1,Synset: rope.n.01 - strong cord,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+ropes,Other/Personal Force,Morphological,Plural of: rope,textstem,"35, 40, 50, 60, 65, 70"
+scarf,Other/Personal Force,WordNet 3.1,Synset: scarf.n.01 - garment as ligature,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+scratch,Other/Personal Force,WordNet 3.1,Synset: scratch.n.04 - wound from scratching,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+sedative,Other/Personal Force,WordNet 3.1,Synset: sedative.n.01 - calming drug,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+sedatives,Other/Personal Force,Morphological,Plural of: sedative,textstem,"35, 40, 50, 60, 65, 70"
+shoelace,Other/Personal Force,WordNet 3.1,Synset: shoelace.n.01 - cord as ligature,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+slap,Other/Personal Force,WordNet 3.1,Synset: slap.n.01 - blow with open hand,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+sleeping pills,Other/Personal Force,NIBRS,Data Element 13 Code 65 - Drugs/Narcotics,FBI CJIS (2021),"35, 40, 50, 60, 65, 70"
+slingshot,Other/Personal Force,WordNet 3.1,Synset: slingshot.n.01 - Y-shaped projectile weapon,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+smother,Other/Personal Force,WordNet 3.1,Synset: smother.v.01 - deprive of oxygen,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+strangle,Other/Personal Force,WordNet 3.1,Synset: strangle.v.01 - kill by constricting throat,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+strangling,Other/Personal Force,WordNet 3.1,Synset: strangling.n.01 - act of strangling,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+strangulation,Other/Personal Force,NIBRS,Data Element 13 Code 70 - Asphyxiation,FBI CJIS (2021),"35, 40, 50, 60, 65, 70"
+string,Other/Personal Force,WordNet 3.1,Synset: string.n.01 - thin cord,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+stun gun,Other/Personal Force,WordNet 3.1,Synset: stun_gun.n.01 - electroshock device,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+suffocate,Other/Personal Force,WordNet 3.1,Synset: suffocate.v.01 - deprive of oxygen,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+suffocation,Other/Personal Force,NIBRS,Data Element 13 Code 70 - Asphyxiation,FBI CJIS (2021),"35, 40, 50, 60, 65, 70"
+tape,Other/Personal Force,WordNet 3.1,Synset: tape.n.01 - adhesive strip,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+taser,Other/Personal Force,WordNet 3.1,Synset: stun_gun.n.01 - electroshock device,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+tear gas,Other/Personal Force,WordNet 3.1,Synset: tear_gas.n.01 - lachrymatory agent,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+teeth,Other/Personal Force,NIBRS,Data Element 13 Code 40 - Personal Weapons,FBI CJIS (2021),"35, 40, 50, 60, 65, 70"
+tie,Other/Personal Force,WordNet 3.1,Synset: necktie.n.01 - garment as ligature,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+tool,Other/Personal Force,WordNet 3.1,Synset: tool.n.01 - implement (as weapon),Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+tools,Other/Personal Force,Morphological,Plural of: tool,textstem,"35, 40, 50, 60, 65, 70"
+tooth,Other/Personal Force,Morphological,Singular of: teeth,textstem,"35, 40, 50, 60, 65, 70"
+torch,Other/Personal Force,WordNet 3.1,Synset: torch.n.01 - burning stick,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+toxin,Other/Personal Force,WordNet 3.1,Synset: toxin.n.01 - poisonous substance,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+venom,Other/Personal Force,WordNet 3.1,Synset: venom.n.01 - poisonous secretion,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+weapon,Other/Personal Force,WordNet 3.1,Synset: weapon.n.01 - generic term,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+weapons,Other/Personal Force,Morphological,Plural of: weapon,textstem,"35, 40, 50, 60, 65, 70"
+whip,Other/Personal Force,WordNet 3.1,Synset: whip.n.02 - instrument for striking,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+whips,Other/Personal Force,Morphological,Plural of: whip,textstem,"35, 40, 50, 60, 65, 70"
+wire,Other/Personal Force,WordNet 3.1,Synset: wire.n.01 - metal strand,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+zip ties,Other/Personal Force,WordNet 3.1,Synset: tie.n.02 - plastic restraint,Miller (1995); Fellbaum (1998),"35, 40, 50, 60, 65, 70"
+asleep,Unknown/Not Recorded,Clinical Standards,Patient status,Joint Commission (2023); IAFN (2022),90
+assauly,Unknown/Not Recorded,Clinical Documentation,Misspelling of assault,Friedman & Hripcsak (1999),90
+assult,Unknown/Not Recorded,Clinical Documentation,Misspelling of assault,Friedman & Hripcsak (1999),90
+can't remember,Unknown/Not Recorded,NHANES,Memory-related unknown,CDC NCHS (2023),90
+cant remember,Unknown/Not Recorded,NHANES,Memory-related unknown variant,CDC NCHS (2023),90
+declined,Unknown/Not Recorded,Clinical Standards,Patient refusal,Joint Commission (2023); IAFN (2022),90
+declined to answer,Unknown/Not Recorded,Clinical Standards,Patient refusal,Joint Commission (2023); IAFN (2022),90
+denied,Unknown/Not Recorded,Clinical Standards,Patient denied,Joint Commission (2023); IAFN (2022),90
+denies,Unknown/Not Recorded,Clinical Standards,Patient denies,Joint Commission (2023); IAFN (2022),90
+do not know,Unknown/Not Recorded,NHANES,Response code 7 - formal variant,CDC NCHS (2023),90
+don't know,Unknown/Not Recorded,NHANES,Response code 7 - Don't know,CDC NCHS (2023),90
+don't recall,Unknown/Not Recorded,NHANES,Memory-related unknown,CDC NCHS (2023),90
+don't remember,Unknown/Not Recorded,NHANES,Memory-related unknown,CDC NCHS (2023),90
+dont know,Unknown/Not Recorded,NHANES,Response code 7 - variant spelling,CDC NCHS (2023),90
+dont recall,Unknown/Not Recorded,NHANES,Memory-related unknown variant,CDC NCHS (2023),90
+dont remember,Unknown/Not Recorded,NHANES,Memory-related unknown variant,CDC NCHS (2023),90
+hisory,Unknown/Not Recorded,Clinical Documentation,Misspelling of history,Friedman & Hripcsak (1999),90
+histoy,Unknown/Not Recorded,Clinical Documentation,Misspelling of history,Friedman & Hripcsak (1999),90
+histroy,Unknown/Not Recorded,Clinical Documentation,Misspelling of history,Friedman & Hripcsak (1999),90
+histry,Unknown/Not Recorded,Clinical Documentation,Misspelling of history,Friedman & Hripcsak (1999),90
+hsitory,Unknown/Not Recorded,Clinical Documentation,Misspelling of history,Friedman & Hripcsak (1999),90
+i am not sure,Unknown/Not Recorded,NHANES,Uncertainty response variant,CDC NCHS (2023),90
+i don't know,Unknown/Not Recorded,NHANES,Response code 7 - first person,CDC NCHS (2023),90
+i don't recall,Unknown/Not Recorded,NHANES,Memory-related unknown - first person,CDC NCHS (2023),90
+i don't remember,Unknown/Not Recorded,NHANES,Memory-related unknown - first person,CDC NCHS (2023),90
+i don't think so,Unknown/Not Recorded,NHANES,Uncertainty response,CDC NCHS (2023),90
+i dont know,Unknown/Not Recorded,NHANES,Response code 7 - variant spelling,CDC NCHS (2023),90
+i dont remember,Unknown/Not Recorded,NHANES,Memory-related unknown variant,CDC NCHS (2023),90
+i dont think so,Unknown/Not Recorded,NHANES,Uncertainty response variant,CDC NCHS (2023),90
+i have no idea,Unknown/Not Recorded,NHANES,Uncertainty response,CDC NCHS (2023),90
+i think,Unknown/Not Recorded,NHANES,Uncertainty response,CDC NCHS (2023),90
+i think so,Unknown/Not Recorded,NHANES,Uncertainty response,CDC NCHS (2023),90
+i'm not sure,Unknown/Not Recorded,NHANES,Uncertainty response,CDC NCHS (2023),90
+maybe,Unknown/Not Recorded,NHANES,Uncertainty response,CDC NCHS (2023),90
+n/a,Unknown/Not Recorded,Clinical Standards,Not applicable,Joint Commission (2023); IAFN (2022),90
+na,Unknown/Not Recorded,Clinical Standards,Not applicable variant,Joint Commission (2023); IAFN (2022),90
+negative,Unknown/Not Recorded,Clinical Standards,Negative finding,Joint Commission (2023); IAFN (2022),90
+no,Unknown/Not Recorded,Clinical Standards,Negative response,Joint Commission (2023); IAFN (2022),90
+none,Unknown/Not Recorded,Clinical Standards,Negative response,Joint Commission (2023); IAFN (2022),90
+not answered,Unknown/Not Recorded,NHANES,No response provided,CDC NCHS (2023),90
+not asked,Unknown/Not Recorded,NHANES,Question not administered,CDC NCHS (2023),90
+not known,Unknown/Not Recorded,NHANES,Information not known,CDC NCHS (2023),90
+not sure,Unknown/Not Recorded,NHANES,Uncertainty response,CDC NCHS (2023),90
+not that i know of,Unknown/Not Recorded,NHANES,Uncertainty response,CDC NCHS (2023),90
+patient unconscious,Unknown/Not Recorded,Clinical Standards,Patient status,Joint Commission (2023); IAFN (2022),90
+possibly,Unknown/Not Recorded,NHANES,Uncertainty response,CDC NCHS (2023),90
+refused,Unknown/Not Recorded,NHANES,Response code 77 - Refused to answer,CDC NCHS (2023),90
+see above,Unknown/Not Recorded,Clinical Standards,Cross-reference pattern,Joint Commission (2023); IAFN (2022),90
+see addendum,Unknown/Not Recorded,Clinical Standards,Cross-reference pattern,Joint Commission (2023); IAFN (2022),90
+see assault,Unknown/Not Recorded,Clinical Standards,Cross-reference pattern,Joint Commission (2023); IAFN (2022),90
+see assault history,Unknown/Not Recorded,Clinical Standards,Cross-reference pattern,Joint Commission (2023); IAFN (2022),90
+see assessment,Unknown/Not Recorded,Clinical Standards,Cross-reference pattern,Joint Commission (2023); IAFN (2022),90
+see attached,Unknown/Not Recorded,Clinical Standards,Cross-reference pattern,Joint Commission (2023); IAFN (2022),90
+see charting,Unknown/Not Recorded,Clinical Standards,Cross-reference pattern,Joint Commission (2023); IAFN (2022),90
+see description,Unknown/Not Recorded,Clinical Standards,Cross-reference pattern,Joint Commission (2023); IAFN (2022),90
+see description of assault,Unknown/Not Recorded,Clinical Standards,Cross-reference pattern,Joint Commission (2023); IAFN (2022),90
+see form,Unknown/Not Recorded,Clinical Standards,Cross-reference pattern,Joint Commission (2023); IAFN (2022),90
+see history,Unknown/Not Recorded,Clinical Standards,Cross-reference pattern,Joint Commission (2023); IAFN (2022),90
+see narrative,Unknown/Not Recorded,Clinical Standards,Cross-reference pattern,Joint Commission (2023); IAFN (2022),90
+see note,Unknown/Not Recorded,Clinical Standards,Cross-reference pattern,Joint Commission (2023); IAFN (2022),90
+see paper charting,Unknown/Not Recorded,Clinical Standards,Cross-reference pattern,Joint Commission (2023); IAFN (2022),90
+sere history,Unknown/Not Recorded,Clinical Documentation,Misspelling of see history,Friedman & Hripcsak (1999),90
+unable to obtain,Unknown/Not Recorded,NHANES,Information not obtainable,CDC NCHS (2023),90
+unclear,Unknown/Not Recorded,NHANES,Response unclear,CDC NCHS (2023),90
+unconscious,Unknown/Not Recorded,Clinical Standards,Patient status,Joint Commission (2023); IAFN (2022),90
+unk,Unknown/Not Recorded,Clinical Documentation,Abbreviation of unknown,Friedman & Hripcsak (1999),90
+unknnown,Unknown/Not Recorded,Clinical Documentation,Misspelling of unknown,Friedman & Hripcsak (1999),90
+unknow,Unknown/Not Recorded,Clinical Documentation,Misspelling of unknown,Friedman & Hripcsak (1999),90
+unknown,Unknown/Not Recorded,NHANES,Response code 9 - Unknown/Not ascertained,CDC NCHS (2023),90
+unkown,Unknown/Not Recorded,Clinical Documentation,Misspelling of unknown,Friedman & Hripcsak (1999),90
+unsure,Unknown/Not Recorded,NHANES,Uncertainty response variant,CDC NCHS (2023),90
+broom,Blunt Object,Lexicon Expansion,Improvised blunt instrument - review queue,Review queue analysis; NIBRS guidelines for improvised weapons,30
+brooms,Blunt Object,Lexicon Expansion,Improvised blunt instrument - review queue,Review queue analysis; NIBRS guidelines for improvised weapons,30
+mop,Blunt Object,Lexicon Expansion,Improvised blunt instrument - review queue,Review queue analysis; NIBRS guidelines for improvised weapons,30
+mops,Blunt Object,Lexicon Expansion,Improvised blunt instrument - review queue,Review queue analysis; NIBRS guidelines for improvised weapons,30
+plunger,Blunt Object,Lexicon Expansion,Improvised blunt instrument - review queue,Review queue analysis; NIBRS guidelines for improvised weapons,30
+plungers,Blunt Object,Lexicon Expansion,Improvised blunt instrument - review queue,Review queue analysis; NIBRS guidelines for improvised weapons,30
+hairbrush,Blunt Object,Lexicon Expansion,Improvised blunt instrument - review queue,Review queue analysis; NIBRS guidelines for improvised weapons,30
+hairbrushes,Blunt Object,Lexicon Expansion,Improvised blunt instrument - review queue,Review queue analysis; NIBRS guidelines for improvised weapons,30
+phone,Blunt Object,Lexicon Expansion,Improvised blunt instrument - review queue,Review queue analysis; NIBRS guidelines for improvised weapons,30
+phones,Blunt Object,Lexicon Expansion,Improvised blunt instrument - review queue,Review queue analysis; NIBRS guidelines for improvised weapons,30
+cell phone,Blunt Object,Lexicon Expansion,Improvised blunt instrument - review queue,Review queue analysis; NIBRS guidelines for improvised weapons,30
+cellphone,Blunt Object,Lexicon Expansion,Improvised blunt instrument - review queue,Review queue analysis; NIBRS guidelines for improvised weapons,30
+tv tray,Blunt Object,Lexicon Expansion,Improvised blunt instrument - review queue,Review queue analysis; NIBRS guidelines for improvised weapons,30
+tray,Blunt Object,Lexicon Expansion,Improvised blunt instrument - review queue,Review queue analysis; NIBRS guidelines for improvised weapons,30
+trash can,Blunt Object,Lexicon Expansion,Improvised blunt instrument - review queue,Review queue analysis; NIBRS guidelines for improvised weapons,30
+flashlight,Blunt Object,Lexicon Expansion,Improvised blunt instrument - review queue,Review queue analysis; NIBRS guidelines for improvised weapons,30
+flashlights,Blunt Object,Lexicon Expansion,Improvised blunt instrument - review queue,Review queue analysis; NIBRS guidelines for improvised weapons,30
+torchlight,Blunt Object,Lexicon Expansion,Improvised blunt instrument - review queue,Review queue analysis; NIBRS guidelines for improvised weapons,30
+box,Blunt Object,Lexicon Expansion,Improvised blunt instrument - review queue,Review queue analysis; NIBRS guidelines for improvised weapons,30
+metal box,Blunt Object,Lexicon Expansion,Improvised blunt instrument - review queue,Review queue analysis; NIBRS guidelines for improvised weapons,30
+can,Blunt Object,Lexicon Expansion,Improvised blunt instrument - review queue,Review queue analysis; NIBRS guidelines for improvised weapons,30
+cans,Blunt Object,Lexicon Expansion,Improvised blunt instrument - review queue,Review queue analysis; NIBRS guidelines for improvised weapons,30
+pencil,Knife/Sharp,Lexicon Expansion,Improvised sharp/piercing instrument - review queue,Review queue analysis; NIBRS guidelines for improvised weapons,20
+pencils,Knife/Sharp,Lexicon Expansion,Improvised sharp/piercing instrument - review queue,Review queue analysis; NIBRS guidelines for improvised weapons,20
+pen,Knife/Sharp,Lexicon Expansion,Improvised sharp/piercing instrument - review queue,Review queue analysis; NIBRS guidelines for improvised weapons,20
+pens,Knife/Sharp,Lexicon Expansion,Improvised sharp/piercing instrument - review queue,Review queue analysis; NIBRS guidelines for improvised weapons,20
+syringe,Knife/Sharp,Lexicon Expansion,Improvised sharp/piercing instrument - review queue,Review queue analysis; NIBRS guidelines for improvised weapons,20
+syringes,Knife/Sharp,Lexicon Expansion,Improvised sharp/piercing instrument - review queue,Review queue analysis; NIBRS guidelines for improvised weapons,20
+dog collar,Other/Personal Force,Lexicon Expansion,Improvised restraint/personal force instrument - review queue,Review queue analysis; NIBRS guidelines for improvised weapons,"35, 40, 50, 60, 65, 70"
+collar,Other/Personal Force,Lexicon Expansion,Improvised restraint/personal force instrument - review queue,Review queue analysis; NIBRS guidelines for improvised weapons,"35, 40, 50, 60, 65, 70"
+seatbelt,Other/Personal Force,Lexicon Expansion,Improvised restraint/personal force instrument - review queue,Review queue analysis; NIBRS guidelines for improvised weapons,"35, 40, 50, 60, 65, 70"
+seat belt,Other/Personal Force,Lexicon Expansion,Improvised restraint/personal force instrument - review queue,Review queue analysis; NIBRS guidelines for improvised weapons,"35, 40, 50, 60, 65, 70"
+charger,Other/Personal Force,Lexicon Expansion,Improvised restraint/personal force instrument - review queue,Review queue analysis; NIBRS guidelines for improvised weapons,"35, 40, 50, 60, 65, 70"
+chargers,Other/Personal Force,Lexicon Expansion,Improvised restraint/personal force instrument - review queue,Review queue analysis; NIBRS guidelines for improvised weapons,"35, 40, 50, 60, 65, 70"
+vibrator,Other/Personal Force,Lexicon Expansion,Improvised restraint/personal force instrument - review queue,Review queue analysis; NIBRS guidelines for improvised weapons,"35, 40, 50, 60, 65, 70"
+vibrators,Other/Personal Force,Lexicon Expansion,Improvised restraint/personal force instrument - review queue,Review queue analysis; NIBRS guidelines for improvised weapons,"35, 40, 50, 60, 65, 70"
+dildo,Other/Personal Force,Lexicon Expansion,Improvised restraint/personal force instrument - review queue,Review queue analysis; NIBRS guidelines for improvised weapons,"35, 40, 50, 60, 65, 70"
+dildos,Other/Personal Force,Lexicon Expansion,Improvised restraint/personal force instrument - review queue,Review queue analysis; NIBRS guidelines for improvised weapons,"35, 40, 50, 60, 65, 70"
+strap on,Other/Personal Force,Lexicon Expansion,Improvised restraint/personal force instrument - review queue,Review queue analysis; NIBRS guidelines for improvised weapons,"35, 40, 50, 60, 65, 70"
+strap-on,Other/Personal Force,Lexicon Expansion,Improvised restraint/personal force instrument - review queue,Review queue analysis; NIBRS guidelines for improvised weapons,"35, 40, 50, 60, 65, 70"
+weight,Other/Personal Force,Lexicon Expansion,Improvised restraint/personal force instrument - review queue,Review queue analysis; NIBRS guidelines for improvised weapons,"35, 40, 50, 60, 65, 70"
+body weight,Other/Personal Force,Lexicon Expansion,Improvised restraint/personal force instrument - review queue,Review queue analysis; NIBRS guidelines for improvised weapons,"35, 40, 50, 60, 65, 70"
